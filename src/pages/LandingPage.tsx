@@ -1,47 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  ArrowRight, Code, Users, Zap, Cloud, Server, Target, 
-  BookOpen, Database, Cpu, Laptop, LayoutTemplate, Globe, 
-  CheckCircle2, GitBranch, Shield, Mail, MoveRight, Instagram, Sparkles, Linkedin,
-  Award, Layers, Compass, ExternalLink
+  ArrowRight,
+  Mail, Instagram, Linkedin, ExternalLink
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import EventCard from '../components/EventCard';
 import { EVENTS, TEAM_SESSIONS, FACULTY, LINKEDIN_URLS } from '../constants';
-import CloudVisual from '../components/CloudVisual';
 import HeroAmbientGlow from '../components/HeroAmbientGlow';
-
-// 🛠️ Core Club Pillars
-const CLUB_PILLARS = [
-  {
-    icon: BookOpen,
-    step: '01',
-    title: 'Hands-on Workshops',
-    description: 'Step-by-step guided coding sessions in campus lecture halls. Bring your laptop and learn cloud fundamentals by actually building.',
-    highlight: 'Guided exercises & practical learning'
-  },
-  {
-    icon: Users,
-    step: '02',
-    title: 'Invited AWS Professionals',
-    description: 'We host experienced AWS Developer Advocates, Community Builders, and working engineers who share real-world architectures and tech workflows.',
-    highlight: 'Direct learning from industry experts'
-  },
-  {
-    icon: Code,
-    step: '03',
-    title: 'Campus Hackathons',
-    description: 'Team up with enthusiastic peers across branches and years. Brainstorm ideas, write code, and build working prototypes together.',
-    highlight: 'Collaborative project building'
-  },
-  {
-    icon: Award,
-    step: '04',
-    title: 'Mentorship & Networking',
-    description: 'Connect directly with guest speakers and senior students to get project feedback, clear technical doubts, and get career guidance.',
-    highlight: 'Resume reviews & LinkedIn connections'
-  }
-];
+import AboutSection from '../components/AboutSection';
+import LearnAndBuildSection from '../components/LearnAndBuildSection';
 
 // Same column counts as before (2 / 3 / 4 / 5), but leftover cards center on the last row
 const TEAM_GRID_CLASS =
@@ -249,7 +216,7 @@ export default function LandingPage() {
   return (
     <div className="bg-[#f5f3ef] text-black aws-grid-bg overflow-x-hidden">
       
-      {/* 🚀 HERO SECTION — Min height matches Preloader. Removed overflow-hidden to prevent zoom cutoff. */}
+      {/* 🚀 HERO SECTION: Min height matches Preloader. Removed overflow-hidden to prevent zoom cutoff. */}
       <section className="relative w-full h-[100dvh] min-h-[850px] border-b border-black/10 bg-[#f5f3ef]">
         <HeroAmbientGlow />
 
@@ -339,196 +306,10 @@ export default function LandingPage() {
       </section>
 
       {/* ABOUT */}
-      <section id="about" className="py-12 sm:py-24 border-b border-black/10">
-        <div className="max-w-6xl mx-auto px-4 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-          
-          {/* LEFT: TEXT */}
-          <motion.div 
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="flex flex-col justify-center text-center lg:text-left"
-          >
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.05em] leading-[1.05] mb-6 sm:mb-8">
-              About
-              <br className="hidden lg:block" />
-              <span className="text-[#9b5cff] lg:block ml-2 lg:ml-0">
-                AWS Student Builder Group
-              </span>
-            </h2>
-            
-            <div className="space-y-5 sm:space-y-6 text-[#5f5f5f] text-sm md:text-base leading-relaxed max-w-lg mx-auto lg:mx-0">
-              <p>
-                AWS Student Builder Group at Manipal University Jaipur is a premier student-driven community dedicated to bridging the gap between academic theory and real-world cloud engineering. Our programming revolves entirely around practical execution. We guide members through the complete lifecycle of cloud development, starting from engineering robust backend architectures to deploying highly scalable applications. Instead of relying solely on presentations, we host interactive workshops right on campus. During these sessions, students open their laptops to configure real AWS environments, write deployment scripts, and troubleshoot live infrastructure alongside experienced peers.
-              </p>
-              <p>
-                Beyond the technical skills, the club serves as a collaborative hub for innovation and professional networking. Members frequently team up for intense hackathons, participate in study jams for AWS certifications, and collaborate on ambitious projects. We also regularly invite industry professionals, AWS Developer Advocates, and alumni to share their insights. This direct industry exposure ensures our students develop the exact builder mindset required to excel in the modern tech landscape.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* RIGHT: VISUAL & FEATURES */}
-          <motion.div 
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="flex flex-col gap-5 sm:gap-6"
-          >
-            {/* Cloud Visual Container */}
-            <div className="rounded-2xl border border-black/10 overflow-hidden bg-white shadow-sm">
-              <CloudVisual />
-            </div>
-
-            {/* Features Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-              <div className="bg-white border border-black/10 p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col items-center sm:items-start text-center sm:text-left hover:border-[#9b5cff]/40 transition-colors">
-                <div className="bg-[#9b5cff]/10 w-9 h-9 rounded-xl flex items-center justify-center mb-3">
-                  <Code className="text-[#9b5cff] w-4 h-4" />
-                </div>
-                <h4 className="font-bold text-sm text-[#18181b] mb-1.5">Hands-on</h4>
-                <p className="text-[11px] sm:text-xs text-[#666666] leading-relaxed">Build & deploy real apps using AWS.</p>
-              </div>
-
-              <div className="bg-white border border-black/10 p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col items-center sm:items-start text-center sm:text-left hover:border-[#9b5cff]/40 transition-colors">
-                <div className="bg-[#9b5cff]/10 w-9 h-9 rounded-xl flex items-center justify-center mb-3">
-                  <Users className="text-[#9b5cff] w-4 h-4" />
-                </div>
-                <h4 className="font-bold text-sm text-[#18181b] mb-1.5">Community</h4>
-                <p className="text-[11px] sm:text-xs text-[#666666] leading-relaxed">Collaborate with driven peers.</p>
-              </div>
-
-              <div className="bg-white border border-black/10 p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col items-center sm:items-start text-center sm:text-left hover:border-[#9b5cff]/40 transition-colors">
-                <div className="bg-[#9b5cff]/10 w-9 h-9 rounded-xl flex items-center justify-center mb-3">
-                  <Zap className="text-[#9b5cff] w-4 h-4" />
-                </div>
-                <h4 className="font-bold text-sm text-[#18181b] mb-1.5">Exposure</h4>
-                <p className="text-[11px] sm:text-xs text-[#666666] leading-relaxed">Learn directly from experts.</p>
-              </div>
-            </div>
-          </motion.div>
-          
-        </div>
-      </section>
+      <AboutSection />
 
       {/* 🚀 HOW WE LEARN & BUILD */}
-      <section id="what-we-do" className="py-12 sm:py-16 border-b border-black/10 bg-white">
-        <div id="perks" className="sr-only" />
-        <div className="max-w-6xl mx-auto px-4">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-8 sm:mb-10"
-          >
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.05em] leading-tight sm:leading-none mb-3">
-              How We <span className="text-[#9b5cff]">Learn &amp; Build</span>
-            </h2>
-            <p className="text-[#5f5f5f] text-xs sm:text-sm md:text-base max-w-2xl mx-auto">
-              From interactive campus workshops and hackathons to direct sessions with invited AWS professionals.
-            </p>
-          </motion.div>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
-            {/* Left: The Official MUJ Student Member Pass */}
-            <div className="lg:col-span-5 bg-gradient-to-br from-[#faf8f5] via-white to-purple-50/40 rounded-2xl border border-black/10 p-5 sm:p-7 flex flex-col justify-between shadow-xs relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-[#9b5cff]/10 rounded-full blur-2xl pointer-events-none" />
-              
-              <div>
-                <div className="flex items-center gap-3 pb-4 mb-5 border-b border-black/10">
-                  <img src="/newlogo.jpg" alt="AWS SBG MUJ" className="w-8 h-8 rounded-lg object-contain border border-black/10" />
-                  <div>
-                    <div className="text-[11px] font-bold text-[#18181b] tracking-wider uppercase">
-                      AWS SBG MUJ
-                    </div>
-                    <div className="text-[10px] text-[#71717a]">
-                      Manipal University Jaipur
-                    </div>
-                  </div>
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#18181b] tracking-tight mb-2">
-                  Student Member Pass
-                </h3>
-                <p className="text-[11px] sm:text-xs text-[#52525b] leading-relaxed mb-6">
-                  Open to all enrolled students at Manipal University Jaipur across all years and branches.
-                </p>
-                <div className="space-y-3 mb-6">
-                  <div className="flex items-start gap-2.5 text-[11px] sm:text-xs text-[#18181b]">
-                    <CheckCircle2 className="w-4 h-4 text-[#9b5cff] shrink-0 mt-0.5" />
-                    <span className="font-medium">Interactive hands-on workshops in campus LHC halls</span>
-                  </div>
-                  <div className="flex items-start gap-2.5 text-[11px] sm:text-xs text-[#18181b]">
-                    <CheckCircle2 className="w-4 h-4 text-[#9b5cff] shrink-0 mt-0.5" />
-                    <span className="font-medium">Sessions &amp; live demos by invited AWS professionals</span>
-                  </div>
-                  <div className="flex items-start gap-2.5 text-[11px] sm:text-xs text-[#18181b]">
-                    <CheckCircle2 className="w-4 h-4 text-[#9b5cff] shrink-0 mt-0.5" />
-                    <span className="font-medium">Campus hackathons and collaborative project building</span>
-                  </div>
-                  <div className="flex items-start gap-2.5 text-[11px] sm:text-xs text-[#18181b]">
-                    <CheckCircle2 className="w-4 h-4 text-[#9b5cff] shrink-0 mt-0.5" />
-                    <span className="font-medium">Direct 1-on-1 Q&amp;A and networking with speakers and mentors</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="pt-4 border-t border-black/10 z-10">
-                <div className="mb-3 flex items-baseline justify-between">
-                  <span className="text-[11px] sm:text-xs font-semibold text-[#71717a]">Membership Fee</span>
-                  <span className="text-2xl sm:text-3xl font-extrabold text-[#18181b]">₹0</span>
-                </div>
-                <a
-                  href="#events"
-                  className="group relative overflow-hidden w-full py-3.5 px-4 rounded-xl bg-[#111111] text-white font-bold text-xs sm:text-sm shadow-md transition-all duration-300 hover:shadow-[0_8px_30px_rgba(155,92,255,0.3)] hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center gap-2.5"
-                >
-                  <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -skew-x-25 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000 ease-in-out" />
-                  <span className="relative z-10">View Upcoming Events</span>
-                  <ArrowRight className="relative z-10 w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 text-[#b784ff]" />
-                </a>
-                <div className="mt-2.5 text-center text-[10px] sm:text-[11px] text-[#71717a] font-medium">
-                  All workshops &amp; events are free to attend
-                </div>
-              </div>
-            </div>
-            
-            {/* Right: 4 Core Club Pillars */}
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {CLUB_PILLARS.map((pillar, idx) => {
-                const IconComponent = pillar.icon;
-                return (
-                  <motion.div
-                    key={pillar.title}
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: idx * 0.08 }}
-                    className="bg-[#fcfbf9] rounded-2xl border border-black/10 p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:border-[#9b5cff]/50 hover:shadow-md hover:-translate-y-1 group"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-[#9b5cff] group-hover:scale-105 group-hover:bg-[#9b5cff] group-hover:text-white transition-all duration-200">
-                          <IconComponent className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                        </div>
-                        <span className="text-[11px] sm:text-xs font-mono font-bold text-[#71717a]">
-                          {pillar.step}
-                        </span>
-                      </div>
-                      <h4 className="text-sm sm:text-base font-bold text-[#18181b] mb-1.5 group-hover:text-[#9b5cff] transition-colors">
-                        {pillar.title}
-                      </h4>
-                      <p className="text-[11px] sm:text-xs text-[#52525b] leading-relaxed mb-4">
-                        {pillar.description}
-                      </p>
-                    </div>
-                    <div className="pt-3 border-t border-black/5 text-[10px] sm:text-[11px] font-medium text-[#7c3aed]">
-                      {pillar.highlight}
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
+      <LearnAndBuildSection />
 
       {/* EVENTS */}
       <section id="events" className="py-12 sm:py-16 border-b border-black/10">
