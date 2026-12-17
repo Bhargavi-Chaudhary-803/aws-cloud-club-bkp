@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, Home } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Home } from 'lucide-react';
 
 const CLOUD_PATH =
   'M124.625519,366.367706 C90.049614,323.323853 113.159302,258.476105 166.787689,247.171188 C174.381729,245.570358 174.381714,245.570358 175.179276,237.827911 C178.830551,202.382675 220.192154,182.180435 250.478439,201.059662 C252.854919,202.541046 255.165329,204.128433 257.736664,205.817825 C259.788757,201.881851 261.597931,198.172379 263.615417,194.579865 C280.509094,164.497345 306.033051,146.140198 339.944366,140.475937 C393.607391,131.512527 444.557404,165.049271 458.904541,216.262772 C461.129272,224.204178 461.859100,232.595398 462.866608,240.829208 C463.198792,243.543945 464.048950,244.879776 466.546234,245.921234 C494.206421,257.456512 511.231476,277.907837 516.430725,307.453430 C520.763489,332.075317 513.782776,353.913086 497.962860,373.050385 C497.294617,373.858734 496.239563,374.347382 494.525024,374.318390 C495.113800,373.331757 495.578766,372.240906 496.309082,371.373444 C531.494324,329.583557 515.994202,268.086517 465.081451,247.862701 C461.944519,246.616653 460.886200,244.909805 460.723694,241.617249 C459.387543,214.544754 449.447723,191.098404 430.281799,171.839783 C378.627167,119.935379 289.817474,137.135651 261.209564,204.502716 C260.577057,205.992172 259.898468,207.462021 258.940887,209.617386 C257.030487,208.314316 255.549530,207.395630 254.166702,206.347473 C227.581207,186.196732 190.805511,197.117828 179.823349,228.597870 C178.308716,232.939499 177.317780,237.715057 177.358414,242.278381 C177.400314,246.983566 175.345520,248.196182 171.390976,248.792679 C157.149292,250.940765 144.719086,257.037476 134.166183,266.787872 C120.255821,279.640381 112.350319,295.447876 110.776390,314.464691 C107.809517,350.311707 129.849503,374.561401 154.477051,386.554077 C173.295471,395.717957 193.005753,401.246185 213.978790,402.049530 C214.893066,402.084564 215.795242,402.436096 217.466431,402.811798 C216.400726,403.614441 215.949707,404.248718 215.528259,404.229614 C182.613403,402.739777 152.613174,393.671204 128.125992,370.406128 C126.925354,369.265442 125.930725,367.907867 124.625519,366.367706 Z';
@@ -17,24 +17,6 @@ const TICKER_ITEMS = [
   'RESOURCE MISSING',
   'CHECK THE URL',
   'BACK TO HOME',
-];
-
-// Service nodes drifting at the edges. "offline" ones are the missing links.
-const NODES = [
-  { icon: '/aws/lambda.svg', name: 'Lambda', x: 10, y: 20, offline: false, delay: 0 },
-  { icon: '/aws/s3.svg', name: 'S3', x: 5, y: 48, offline: true, delay: 0.8 },
-  { icon: '/aws/ec2.svg', name: 'EC2', x: 12, y: 76, offline: false, delay: 1.6 },
-  { icon: '/aws/dynamodb.svg', name: 'DynamoDB', x: 90, y: 20, offline: false, delay: 0.4 },
-  { icon: '/aws/cloudfront.svg', name: 'CloudFront', x: 95, y: 48, offline: true, delay: 1.2 },
-  { icon: '/aws/route53.svg', name: 'Route 53', x: 88, y: 76, offline: false, delay: 2 },
-];
-
-// Chains of connected nodes (indexes into NODES)
-const LINKS: [number, number][] = [
-  [0, 1],
-  [1, 2],
-  [3, 4],
-  [4, 5],
 ];
 
 const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
@@ -161,52 +143,6 @@ export default function NotFoundPage() {
           />
         </div>
 
-        {/* Constellation of AWS services, with two links gone dark */}
-        <div className="hidden md:block absolute inset-0 pointer-events-none" aria-hidden="true">
-          <svg
-            className="absolute inset-0 w-full h-full"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-          >
-            {LINKS.map(([a, b]) => {
-              const broken = NODES[a].offline || NODES[b].offline;
-              return (
-                <line
-                  key={`${a}-${b}`}
-                  x1={NODES[a].x}
-                  y1={NODES[a].y}
-                  x2={NODES[b].x}
-                  y2={NODES[b].y}
-                  stroke={broken ? 'rgba(17,17,17,0.22)' : 'rgba(155,92,255,0.55)'}
-                  strokeWidth="1.4"
-                  strokeDasharray={broken ? '5 6' : undefined}
-                  vectorEffect="non-scaling-stroke"
-                />
-              );
-            })}
-          </svg>
-
-          {NODES.map((n) => (
-            <div
-              key={n.name}
-              className="absolute"
-              style={{ left: `${n.x}%`, top: `${n.y}%`, transform: 'translate(-50%, -50%)' }}
-            >
-              <motion.div
-                animate={reduceMotion ? undefined : { y: [0, -4, 0] }}
-                transition={{ duration: 5 + n.delay, repeat: Infinity, ease: 'easeInOut', delay: n.delay }}
-                className={`p-2 rounded-xl bg-white border shadow-xs ${
-                  n.offline
-                    ? 'border-black/10 opacity-50 grayscale'
-                    : 'border-[#9b5cff]/40 shadow-[0_6px_20px_rgba(155,92,255,0.16)]'
-                }`}
-              >
-                <img src={n.icon} alt="" draggable={false} className="w-7 h-7 object-contain" />
-              </motion.div>
-            </div>
-          ))}
-        </div>
-
         {/* CONTENT */}
         <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 flex flex-col items-center text-center">
           {/* 4 [cloud] 4 */}
@@ -215,7 +151,8 @@ export default function NotFoundPage() {
             onMouseLeave={() => setSmiling(false)}
             role="img"
             aria-label="404"
-            className="flex items-center justify-center gap-1 sm:gap-3 text-[5.5rem] sm:text-[8rem] leading-none font-bold tracking-[-0.06em] cursor-pointer select-none"
+            style={{ fontSize: 'clamp(4.5rem, 20vh, 10rem)' }}
+            className="flex items-center justify-center gap-1 sm:gap-3 leading-none font-bold tracking-[-0.06em] cursor-pointer select-none"
           >
             <Digit char={chars[0]} locked={resolved > 0} index={0} />
 
@@ -270,10 +207,12 @@ export default function NotFoundPage() {
             className="flex flex-col items-center"
           >
             <h1 className="mt-4 text-2xl sm:text-4xl font-semibold tracking-[-0.045em] leading-tight text-[#111111]">
-              This page isn&apos;t in our cloud
+              This page isn&apos;t in <span className="text-[#9b5cff]">our cloud</span>
             </h1>
-            <p className="mt-2 text-sm sm:text-base text-[#5f5f5f] leading-relaxed max-w-sm">
-              The link may be mistyped, or the page was moved or removed.
+            <p className="mt-2 text-sm sm:text-base text-[#5f5f5f] leading-relaxed max-w-md">
+              Nothing lives at{' '}
+              <span className="font-mono text-[#111111] break-all">{pathname}</span>. It may have moved,
+              or the link is mistyped.
             </p>
 
             {/* Actions */}
@@ -297,11 +236,37 @@ export default function NotFoundPage() {
               </button>
             </div>
 
-            {/* Failed path */}
-            <p className="mt-5 max-w-full inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-black/10 text-[11px] sm:text-xs text-[#666666]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#9b5cff] shrink-0" />
-              <span className="font-mono text-[#111111] truncate max-w-[60vw] sm:max-w-sm">{pathname}</span>
-            </p>
+            {/* Where to next: same top-ruled index as the Learn & Build section */}
+            <div className="mt-8 grid grid-cols-3 gap-4 sm:gap-8 w-full max-w-xl text-left">
+              {[
+                { title: 'Latest event', sub: 'Cloud Quest recap and photos', to: '/event/3' },
+                { title: 'Meetup', sub: 'RSVP for upcoming sessions', href: 'https://www.meetup.com/aws-cloud-club-at-manipal-university-jaipur/' },
+                { title: 'Instagram', sub: 'Stories from campus', href: 'https://www.instagram.com/awssbg_muj/' },
+              ].map((item) => {
+                const inner = (
+                  <>
+                    <span className="flex items-center justify-between gap-2 text-sm sm:text-base font-bold tracking-tight text-[#111111] group-hover:text-[#9b5cff] transition-colors">
+                      {item.title}
+                      <ArrowUpRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                    <span className="hidden sm:block mt-1 text-xs text-[#5f5f5f] leading-relaxed">
+                      {item.sub}
+                    </span>
+                  </>
+                );
+                const cls =
+                  'group block pt-3 pb-1 border-t-2 border-black/15 hover:border-[#9b5cff] transition-colors duration-200';
+                return item.to ? (
+                  <Link key={item.title} to={item.to} className={cls}>
+                    {inner}
+                  </Link>
+                ) : (
+                  <a key={item.title} href={item.href} target="_blank" rel="noopener noreferrer" className={cls}>
+                    {inner}
+                  </a>
+                );
+              })}
+            </div>
           </motion.div>
         </div>
       </div>
