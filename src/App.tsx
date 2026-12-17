@@ -5,6 +5,7 @@ import Footer from './components/Footer';
 import Preloader from './components/Preloader';
 import LandingPage from './pages/LandingPage';
 import EventDetailsPage from './pages/EventDetailsPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
   // Only show the preloader if the user lands exactly on the root homepage
@@ -22,6 +23,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/event/:id" element={<EventDetailsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
       
