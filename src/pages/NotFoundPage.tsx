@@ -1,176 +1,207 @@
-import React, { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Home, RefreshCw, Terminal } from "lucide-react";
+import { Home } from "lucide-react";
 
-const CuteAngel: React.FC = () => (
-  <div className="relative flex items-center justify-center w-44 h-44 mx-auto mb-4 select-none">
-    {/* Soft amber glow behind the angel */}
+const LostPolarScene: React.FC = () => (
+  <div className="relative w-full max-w-md mx-auto select-none">
+    {/* Soft circular radar/halo glow behind the characters */}
     <motion.div
-      className="absolute inset-4 rounded-full bg-amber-400/15 blur-2xl"
-      animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0.8, 0.5] }}
-      transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+      className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 h-56 w-56 rounded-full border border-amber-500/15 bg-amber-500/[0.04]"
+      animate={{ scale: [1, 1.06, 1], opacity: [0.6, 1, 0.6] }}
+      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+    />
+    <motion.div
+      className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 h-44 w-44 rounded-full border border-zinc-700/40 bg-amber-500/[0.03]"
+      animate={{ scale: [1.04, 0.98, 1.04] }}
+      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
     />
 
-    {/* Twinkling sparkles */}
-    {[
-      { top: "12%", left: "16%", delay: 0 },
-      { top: "18%", right: "14%", delay: 0.8 },
-      { bottom: "26%", left: "10%", delay: 1.4 },
-      { bottom: "22%", right: "12%", delay: 0.4 },
-    ].map((pos, i) => (
-      <motion.span
-        key={i}
-        className="absolute text-amber-300 text-xs"
-        style={pos}
-        animate={{ opacity: [0.2, 1, 0.2], scale: [0.8, 1.3, 0.8] }}
-        transition={{
-          duration: 2.2,
-          repeat: Infinity,
-          delay: pos.delay,
-          ease: "easeInOut",
-        }}
-      >
-        ✦
-      </motion.span>
-    ))}
-
-    {/* Floating Angel SVG */}
-    <motion.svg
-      viewBox="0 0 180 180"
-      className="relative z-10 w-40 h-40 overflow-visible"
-      animate={{ y: [-6, 6, -6] }}
-      transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+    <svg
+      viewBox="0 0 420 270"
+      className="relative z-10 w-full h-auto overflow-visible"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
     >
-      {/* Left wing */}
+      {/* Ground shadow */}
+      <ellipse cx="215" cy="240" rx="165" ry="12" fill="#090C12" />
+
+      {/* Sleeping Polar Bear */}
       <motion.g
-        style={{ transformOrigin: "68px 98px" }}
-        animate={{ rotate: [-6, 12, -6] }}
-        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        style={{ transformOrigin: "215px 235px" }}
+        animate={{ scaleY: [1, 1.018, 1] }}
+        transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
       >
+        {/* Back leg */}
         <path
-          d="M68 98 C38 72, 14 78, 22 100 C28 116, 52 114, 68 106 Z"
-          fill="#F8FAFC"
-          stroke="#CBD5E1"
-          strokeWidth="2"
+          d="M312 204 C338 202, 360 198, 368 214 C374 226, 364 238, 344 238 L302 232 Z"
+          fill="#E4E4E7"
+          stroke="#A1A1AA"
+          strokeWidth="1.5"
         />
+        {/* Body */}
         <path
-          d="M64 103 C42 94, 28 102, 34 114 C40 124, 56 118, 66 110 Z"
-          fill="#E2E8F0"
+          d="M110 218 C118 164, 178 122, 246 126 C298 129, 326 168, 336 226 L112 234 Z"
+          fill="#F4F4F5"
+          stroke="#A1A1AA"
+          strokeWidth="1.5"
         />
+        {/* Highlight on bear's back */}
+        <path
+          d="M148 188 C164 146, 206 130, 248 134 C276 136, 294 156, 300 180 C268 192, 198 196, 148 188 Z"
+          fill="#FFFFFF"
+          opacity="0.9"
+        />
+        {/* Front resting paw */}
+        <path
+          d="M174 218 C196 208, 224 210, 248 218 C258 222, 258 234, 244 236 L176 236 C166 236, 166 222, 174 218 Z"
+          fill="#E4E4E7"
+          stroke="#A1A1AA"
+          strokeWidth="1.5"
+        />
+        {/* Head */}
+        <path
+          d="M138 206 C138 184, 114 174, 92 184 C74 192, 58 206, 58 218 C58 230, 78 236, 108 234 C128 232, 138 222, 138 206 Z"
+          fill="#FFFFFF"
+          stroke="#A1A1AA"
+          strokeWidth="1.5"
+        />
+        {/* Ears */}
+        <circle
+          cx="104"
+          cy="182"
+          r="9"
+          fill="#F4F4F5"
+          stroke="#A1A1AA"
+          strokeWidth="1.5"
+        />
+        <circle cx="132" cy="188" r="9" fill="#E4E4E7" stroke="#A1A1AA" strokeWidth="1.5" />
+        <circle cx="132" cy="189" r="4.5" fill="#27272A" />
+        {/* Closed sleeping eye */}
+        <path
+          d="M92 204 Q97 209 102 204"
+          stroke="#27272A"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        {/* Nose */}
+        <ellipse cx="62" cy="216" rx="6.5" ry="5" fill="#090C12" />
+        <circle cx="60" cy="214.5" r="1.6" fill="#71717A" />
       </motion.g>
 
-      {/* Right wing */}
+      {/* Floating Zzzs */}
+      {[
+        { x: 54, y: 186, size: 15, delay: 0 },
+        { x: 46, y: 162, size: 19, delay: 0.7 },
+        { x: 38, y: 136, size: 22, delay: 1.4 },
+      ].map((z, i) => (
+        <motion.text
+          key={i}
+          x={z.x}
+          y={z.y}
+          fill="#A1A1AA"
+          fontFamily="monospace"
+          fontWeight="700"
+          fontSize={z.size}
+          animate={{ y: [0, -10, 0], opacity: [0.25, 0.9, 0.25] }}
+          transition={{
+            duration: 2.8,
+            repeat: Infinity,
+            delay: z.delay,
+            ease: "easeInOut",
+          }}
+        >
+          Z
+        </motion.text>
+      ))}
+
+      {/* Left Penguin holding the amber map */}
       <motion.g
-        style={{ transformOrigin: "112px 98px" }}
-        animate={{ rotate: [6, -12, 6] }}
-        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        animate={{ y: [-2, 2, -2] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
       >
+        {/* Feet */}
+        <ellipse cx="212" cy="133" rx="5" ry="2.5" fill="#F59E0B" />
+        <ellipse cx="226" cy="133" rx="5" ry="2.5" fill="#F59E0B" />
+        {/* Body */}
+        <ellipse cx="219" cy="112" rx="14" ry="21" fill="#090C12" stroke="#3F3F46" strokeWidth="1.5" />
+        {/* Belly */}
+        <ellipse cx="219" cy="116" rx="9" ry="14" fill="#F4F4F5" />
+        {/* Eyes */}
+        <circle cx="214" cy="100" r="2.2" fill="#FFFFFF" />
+        <circle cx="224" cy="100" r="2.2" fill="#FFFFFF" />
+        <circle cx="214.5" cy="100.3" r="1" fill="#090C12" />
+        <circle cx="224.5" cy="100.3" r="1" fill="#090C12" />
+        {/* Beak */}
+        <polygon points="219,103 215.5,107 222.5,107" fill="#FBBF24" />
+        {/* Folded Map */}
         <path
-          d="M112 98 C142 72, 166 78, 158 100 C152 116, 128 114, 112 106 Z"
-          fill="#F8FAFC"
-          stroke="#CBD5E1"
-          strokeWidth="2"
+          d="M202 109 L213 113 L219 109 L225 113 L236 109 L236 125 L225 129 L219 125 L213 129 L202 125 Z"
+          fill="#F59E0B"
+          stroke="#B45309"
+          strokeWidth="1"
         />
-        <path
-          d="M116 103 C138 94, 152 102, 146 114 C140 124, 124 118, 114 110 Z"
-          fill="#E2E8F0"
-        />
+        <line x1="213" y1="113" x2="213" y2="129" stroke="#D97706" strokeWidth="1" />
+        <line x1="225" y1="113" x2="225" y2="129" stroke="#D97706" strokeWidth="1" />
+        {/* Map highlight */}
+        <path d="M219 109 L225 113 L225 129 L219 125 Z" fill="#FBBF24" opacity="0.65" />
       </motion.g>
 
-      {/* Floating halo */}
-      <motion.ellipse
-        cx="90"
-        cy="34"
-        rx="24"
-        ry="6.5"
-        fill="none"
-        stroke="#FBBF24"
-        strokeWidth="3.5"
-        animate={{ y: [-2, 2, -2], opacity: [0.85, 1, 0.85] }}
-        transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-      />
-
-      {/* Little robe / body */}
-      <path
-        d="M64 128 C64 102, 116 102, 116 128 L124 146 C108 152, 72 152, 56 146 Z"
-        fill="#F8FAFC"
-        stroke="#CBD5E1"
-        strokeWidth="2"
-      />
-      {/* Amber collar / sash */}
-      <path
-        d="M72 112 Q90 122 108 112"
-        fill="none"
-        stroke="#F59E0B"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-
-      {/* Cute head */}
-      <circle
-        cx="90"
-        cy="78"
-        r="28"
-        fill="#FFE4D6"
-        stroke="#F2C6B2"
-        strokeWidth="1.5"
-      />
-
-      {/* Fluffy hair puff */}
-      <path
-        d="M62 76 C60 52, 82 44, 96 46 C112 48, 120 60, 118 76 C110 64, 96 60, 84 64 C74 66, 66 70, 62 76 Z"
-        fill="#F59E0B"
-      />
-      <circle cx="90" cy="49" r="6" fill="#FBBF24" />
-
-      {/* Happy blinking eyes */}
+      {/* Right Penguin scratching head with question bubble */}
       <motion.g
-        style={{ transformOrigin: "90px 80px" }}
-        animate={{ scaleY: [1, 1, 0.1, 1, 1] }}
-        transition={{
-          duration: 4,
-          repeat: Infinity,
-          times: [0, 0.46, 0.5, 0.54, 1],
-        }}
+        animate={{ y: [2, -2, 2] }}
+        transition={{ duration: 3.1, repeat: Infinity, ease: "easeInOut" }}
       >
-        <circle cx="80" cy="80" r="3.2" fill="#1E293B" />
-        <circle cx="100" cy="80" r="3.2" fill="#1E293B" />
-        <circle cx="81" cy="78.8" r="1.1" fill="#FFFFFF" />
-        <circle cx="101" cy="78.8" r="1.1" fill="#FFFFFF" />
+        {/* Feet */}
+        <ellipse cx="252" cy="133" rx="5" ry="2.5" fill="#F59E0B" />
+        <ellipse cx="266" cy="133" rx="5" ry="2.5" fill="#F59E0B" />
+        {/* Body */}
+        <ellipse cx="259" cy="110" rx="14" ry="23" fill="#090C12" stroke="#3F3F46" strokeWidth="1.5" />
+        {/* Belly */}
+        <ellipse cx="259" cy="115" rx="9" ry="15" fill="#F4F4F5" />
+        {/* Raised flipper scratching head */}
+        <path
+          d="M271 106 Q282 96 271 90"
+          stroke="#090C12"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+        {/* Eyes */}
+        <circle cx="254" cy="96" r="2.2" fill="#FFFFFF" />
+        <circle cx="264" cy="96" r="2.2" fill="#FFFFFF" />
+        <circle cx="254.5" cy="95.8" r="1" fill="#090C12" />
+        <circle cx="264.5" cy="95.8" r="1" fill="#090C12" />
+        {/* Beak */}
+        <polygon points="259,99 255.5,103 262.5,103" fill="#FBBF24" />
       </motion.g>
 
-      {/* Rosy cheeks */}
-      <ellipse cx="72" cy="86" rx="4.5" ry="2.5" fill="#FDA4AF" opacity="0.7" />
-      <ellipse cx="108" cy="86" rx="4.5" ry="2.5" fill="#FDA4AF" opacity="0.7" />
-
-      {/* Sweet little 'o' surprised smile */}
-      <circle cx="90" cy="89" r="2.8" fill="#E11D48" opacity="0.75" />
-
-      {/* Soft cloud puff beneath the angel */}
-      <g opacity="0.92">
-        <ellipse cx="90" cy="154" rx="42" ry="12" fill="#1E293B" />
-        <circle cx="62" cy="150" r="12" fill="#334155" />
-        <circle cx="84" cy="146" r="15" fill="#475569" />
-        <circle cx="106" cy="148" r="13" fill="#334155" />
-        <circle cx="122" cy="152" r="9" fill="#1E293B" />
-      </g>
-    </motion.svg>
+      {/* Thought bubble with '?' */}
+      <motion.g
+        animate={{ y: [-3, 3, -3] }}
+        transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <circle cx="272" cy="82" r="2.5" fill="#F4F4F5" />
+        <circle cx="277" cy="75" r="3.5" fill="#F4F4F5" />
+        <rect x="276" y="48" width="26" height="22" rx="11" fill="#F4F4F5" />
+        <text
+          x="289"
+          y="64"
+          textAnchor="middle"
+          fill="#090C12"
+          fontFamily="monospace"
+          fontWeight="700"
+          fontSize="14"
+        >
+          ?
+        </text>
+      </motion.g>
+    </svg>
   </div>
 );
 
 const NotFoundPage: React.FC = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [traceId, setTraceId] = useState("");
-
-  useEffect(() => {
-    const id = Math.random().toString(16).substring(2, 10).toUpperCase();
-    setTraceId(`ERR-${id}`);
-  }, [location.pathname]);
-
   return (
-    <main className="min-h-[calc(100dvh-4rem)] bg-[#07090E] text-zinc-100 flex flex-col items-center justify-center px-6 py-24 font-sans relative overflow-hidden">
+    <main className="min-h-[calc(100dvh-4rem)] bg-[#07090E] text-zinc-100 flex items-center justify-center px-6 py-24 font-sans relative overflow-hidden">
       {/* Subtle architectural grid background */}
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.06]"
@@ -181,97 +212,31 @@ const NotFoundPage: React.FC = () => {
         }}
       />
 
-      {/* Ambient top glow */}
-      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[320px] w-[640px] bg-amber-500/[0.06] blur-[120px]" />
-
-      <div className="relative z-10 w-full max-w-2xl border border-zinc-800 bg-[#0B0F17]">
-        {/* Top status bar */}
-        <div className="flex items-center justify-between border-b border-zinc-800 bg-[#090C12] px-4 py-2.5 text-xs font-mono">
-          <span className="text-amber-400">HTTP_404 :: LOST_IN_THE_CLOUDS</span>
-          <span className="text-zinc-500">TRACE {traceId || "ERR-00000000"}</span>
-        </div>
-
-        {/* Main body */}
-        <div className="p-8 sm:p-10 text-center">
-          <CuteAngel />
-
-          <div className="flex items-center justify-center gap-3 mb-3">
-            <h1 className="text-5xl sm:text-6xl font-bold tracking-tight text-white font-mono leading-none">
-              404
-            </h1>
-            <span className="text-[11px] font-mono uppercase tracking-widest text-amber-400 border border-amber-500/30 bg-amber-500/10 px-2.5 py-1">
-              Page Not Found
-            </span>
-          </div>
-
-          <p className="text-zinc-400 text-base leading-relaxed mb-8 max-w-md mx-auto">
-            Even our little cloud angel couldn&apos;t find this route. It may
-            have floated away or never been deployed.
+      <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 items-center gap-12">
+        {/* Left column: Copy + CTA */}
+        <div className="text-left">
+          <h1 className="text-6xl sm:text-7xl font-bold tracking-tight text-white mb-4">
+            Oops!
+          </h1>
+          <h2 className="text-2xl sm:text-3xl font-light text-amber-400 mb-4">
+            Where are we?
+          </h2>
+          <p className="text-zinc-400 text-base leading-relaxed max-w-sm mb-8">
+            The page you are looking for was moved, removed, renamed, or might
+            never have existed.
           </p>
-
-          {/* Diagnostic log block */}
-          <div className="border border-zinc-800 bg-[#07090E] p-4 font-mono text-xs sm:text-sm space-y-2 mb-8 text-left">
-            <div className="flex items-center justify-between text-zinc-500 border-b border-zinc-800/80 pb-2 mb-2">
-              <div className="flex items-center gap-2">
-                <Terminal className="h-3.5 w-3.5 text-amber-400" />
-                <span>cloud_angel.log</span>
-              </div>
-              <span className="text-[10px] uppercase tracking-wider text-zinc-600">
-                ap-south-1
-              </span>
-            </div>
-            <p className="text-zinc-400">
-              <span className="text-zinc-600 select-none">$ </span>
-              locate --route{" "}
-              <span className="text-amber-300 break-all">
-                "{location.pathname}"
-              </span>
-            </p>
-            <p className="text-rose-400">
-              [MISS] 0 matching routes in client router table
-            </p>
-            <p className="text-zinc-500">
-              [INFO] Angel status: hovering | Action: Guide user back home
-            </p>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm px-5 py-2.5 transition-colors"
-            >
-              <Home className="h-4 w-4" />
-              Return to Base
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              className="inline-flex items-center gap-2 border border-zinc-700 hover:border-zinc-500 text-zinc-200 hover:text-white text-sm font-medium px-5 py-2.5 transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Go Back
-            </button>
-
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-zinc-200 text-sm px-4 py-2.5 transition-colors cursor-pointer"
-            >
-              <RefreshCw className="h-4 w-4" />
-              Retry
-            </button>
-          </div>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm px-6 py-3 transition-colors"
+          >
+            <Home className="h-4 w-4" />
+            Go Home
+          </Link>
         </div>
 
-        {/* Bottom strip */}
-        <div className="border-t border-zinc-800 bg-[#090C12] px-4 py-2.5 flex items-center justify-between text-[11px] font-mono text-zinc-500">
-          <span>AWS Student Builder Group · MUJ</span>
-          <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 bg-emerald-400" />
-            SYS_STATUS: OPERATIONAL
-          </span>
+        {/* Right column: Animated lost scene */}
+        <div className="w-full">
+          <LostPolarScene />
         </div>
       </div>
     </main>
