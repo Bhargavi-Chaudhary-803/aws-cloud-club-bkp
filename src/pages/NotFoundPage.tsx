@@ -19,10 +19,36 @@ export default function NotFoundPage() {
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = 'Page not found | AWS Student Builder Group MUJ';
+    document.title = 'Page Not Found (404) | AWS Student Builder Group MUJ';
+
+    const setMeta = (name: string, content: string) => {
+      let el = document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
+      const created = !el;
+      const previous = el?.getAttribute('content') ?? null;
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute('name', name);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+      return () => {
+        if (created) el?.remove();
+        else if (previous !== null) el?.setAttribute('content', previous);
+      };
+    };
+
+    const restoreDescription = setMeta(
+      'description',
+      'This page could not be found. Go back to the AWS Student Builder Group MUJ homepage for events, the team, and cloud workshops at Manipal University Jaipur.'
+    );
+    // Keep 404 URLs out of search results
+    const restoreRobots = setMeta('robots', 'noindex, follow');
+
     window.scrollTo(0, 0);
     return () => {
       document.title = previousTitle;
+      restoreDescription();
+      restoreRobots();
     };
   }, []);
 
@@ -47,7 +73,7 @@ export default function NotFoundPage() {
         />
       </div>
 
-      <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 py-14 sm:py-20 flex flex-col items-center text-center">
+      <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 flex flex-col items-center text-center">
         {/* Cloud logo: draws itself in, then floats */}
         <motion.div
           animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
@@ -56,7 +82,7 @@ export default function NotFoundPage() {
           onMouseLeave={() => setSmiling(false)}
           onFocus={() => setSmiling(true)}
           onBlur={() => setSmiling(false)}
-          className="relative w-44 sm:w-60 aspect-[450/310] mb-4 sm:mb-6 cursor-pointer"
+          className="relative w-28 sm:w-36 aspect-[450/310] mb-2 cursor-pointer"
           aria-hidden="true"
         >
           <div className="absolute inset-0 bg-[#9b5cff]/10 rounded-full blur-2xl pointer-events-none" />
@@ -106,49 +132,21 @@ export default function NotFoundPage() {
           transition={{ duration: 0.6, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col items-center"
         >
-          <p className="text-7xl sm:text-8xl md:text-9xl font-bold tracking-[-0.06em] leading-none text-[#111111]">
+          <p className="text-5xl sm:text-6xl font-bold tracking-[-0.06em] leading-none text-[#111111]">
             404
           </p>
-          <h1 className="mt-3 sm:mt-4 text-2xl sm:text-3xl md:text-4xl font-semibold tracking-[-0.04em] leading-tight text-[#111111]">
+          <h1 className="mt-2 text-xl sm:text-3xl font-semibold tracking-[-0.04em] leading-tight text-[#111111]">
             This page isn&apos;t in our cloud
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-[#5f5f5f] leading-relaxed max-w-md">
-            The link may be mistyped, or the page was moved or removed. Head back home to find
-            events, the team, and everything else the group is building.
+          <p className="mt-2 text-sm text-[#5f5f5f] leading-relaxed max-w-sm">
+            The link may be mistyped, or the page was moved or removed.
           </p>
 
-          {/* Request summary, styled like a console log entry */}
-          <div className="mt-7 sm:mt-8 w-full max-w-md rounded-2xl bg-white border border-black/10 shadow-xs text-left overflow-hidden">
-            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-black/10 bg-[#faf8f5]">
-              <span className="text-[11px] sm:text-xs font-semibold text-[#52525b]">
-                Request details
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[#7c3aed]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#9b5cff]" />
-                Not found
-              </span>
-            </div>
-            <dl className="divide-y divide-black/5 text-xs sm:text-sm">
-              <div className="flex items-start justify-between gap-4 px-4 py-2.5">
-                <dt className="text-[#666666] shrink-0">Path</dt>
-                <dd className="font-mono text-[#111111] text-right break-all">{pathname}</dd>
-              </div>
-              <div className="flex items-start justify-between gap-4 px-4 py-2.5">
-                <dt className="text-[#666666] shrink-0">Status</dt>
-                <dd className="font-semibold text-[#111111]">404 Not Found</dd>
-              </div>
-              <div className="flex items-start justify-between gap-4 px-4 py-2.5">
-                <dt className="text-[#666666] shrink-0">Site</dt>
-                <dd className="text-[#111111] text-right">AWS Student Builder Group MUJ</dd>
-              </div>
-            </dl>
-          </div>
-
           {/* Actions */}
-          <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
+          <div className="mt-5 flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
             <Link
               to="/"
-              className="group relative overflow-hidden w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#111111] text-white font-bold text-sm shadow-md transition-all duration-300 hover:text-white hover:shadow-[0_8px_30px_rgba(155,92,255,0.3)] hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f3ef]"
+              className="group relative overflow-hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-[#111111] text-white font-bold text-sm shadow-md transition-all duration-300 hover:text-white hover:shadow-[0_8px_30px_rgba(155,92,255,0.3)] hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f3ef]"
             >
               <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -skew-x-25 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000 ease-in-out" />
               <Home className="relative z-10 w-4 h-4 text-[#b784ff]" />
@@ -158,12 +156,18 @@ export default function NotFoundPage() {
             <button
               type="button"
               onClick={handleGoBack}
-              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white/80 hover:bg-white text-[#111111] font-semibold text-sm border border-black/10 hover:border-[#9b5cff]/50 shadow-sm transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center gap-2 backdrop-blur-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f3ef]"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-white/80 hover:bg-white text-[#111111] font-semibold text-sm border border-black/10 hover:border-[#9b5cff]/50 shadow-sm transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center gap-2 backdrop-blur-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f3ef]"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Go back</span>
             </button>
           </div>
+
+          {/* Failed path, one line */}
+          <p className="mt-5 max-w-full inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-black/10 text-[11px] sm:text-xs text-[#666666]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#9b5cff] shrink-0" />
+            <span className="font-mono text-[#111111] truncate max-w-[60vw] sm:max-w-sm">{pathname}</span>
+          </p>
         </motion.div>
       </div>
     </main>
