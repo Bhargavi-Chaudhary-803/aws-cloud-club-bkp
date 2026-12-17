@@ -1,246 +1,171 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Home } from "lucide-react";
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
+import { ArrowLeft, Home } from 'lucide-react';
 
-const LostPolarScene: React.FC = () => (
-  <div className="relative w-full max-w-md mx-auto select-none">
-    {/* Soft circular radar/halo glow behind the characters */}
-    <motion.div
-      className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 h-56 w-56 rounded-full border border-amber-500/15 bg-amber-500/[0.04]"
-      animate={{ scale: [1, 1.06, 1], opacity: [0.6, 1, 0.6] }}
-      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-    />
-    <motion.div
-      className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 h-44 w-44 rounded-full border border-zinc-700/40 bg-amber-500/[0.03]"
-      animate={{ scale: [1.04, 0.98, 1.04] }}
-      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-    />
+const CLOUD_PATH =
+  'M124.625519,366.367706 C90.049614,323.323853 113.159302,258.476105 166.787689,247.171188 C174.381729,245.570358 174.381714,245.570358 175.179276,237.827911 C178.830551,202.382675 220.192154,182.180435 250.478439,201.059662 C252.854919,202.541046 255.165329,204.128433 257.736664,205.817825 C259.788757,201.881851 261.597931,198.172379 263.615417,194.579865 C280.509094,164.497345 306.033051,146.140198 339.944366,140.475937 C393.607391,131.512527 444.557404,165.049271 458.904541,216.262772 C461.129272,224.204178 461.859100,232.595398 462.866608,240.829208 C463.198792,243.543945 464.048950,244.879776 466.546234,245.921234 C494.206421,257.456512 511.231476,277.907837 516.430725,307.453430 C520.763489,332.075317 513.782776,353.913086 497.962860,373.050385 C497.294617,373.858734 496.239563,374.347382 494.525024,374.318390 C495.113800,373.331757 495.578766,372.240906 496.309082,371.373444 C531.494324,329.583557 515.994202,268.086517 465.081451,247.862701 C461.944519,246.616653 460.886200,244.909805 460.723694,241.617249 C459.387543,214.544754 449.447723,191.098404 430.281799,171.839783 C378.627167,119.935379 289.817474,137.135651 261.209564,204.502716 C260.577057,205.992172 259.898468,207.462021 258.940887,209.617386 C257.030487,208.314316 255.549530,207.395630 254.166702,206.347473 C227.581207,186.196732 190.805511,197.117828 179.823349,228.597870 C178.308716,232.939499 177.317780,237.715057 177.358414,242.278381 C177.400314,246.983566 175.345520,248.196182 171.390976,248.792679 C157.149292,250.940765 144.719086,257.037476 134.166183,266.787872 C120.255821,279.640381 112.350319,295.447876 110.776390,314.464691 C107.809517,350.311707 129.849503,374.561401 154.477051,386.554077 C173.295471,395.717957 193.005753,401.246185 213.978790,402.049530 C214.893066,402.084564 215.795242,402.436096 217.466431,402.811798 C216.400726,403.614441 215.949707,404.248718 215.528259,404.229614 C182.613403,402.739777 152.613174,393.671204 128.125992,370.406128 C126.925354,369.265442 125.930725,367.907867 124.625519,366.367706 Z';
 
-    <svg
-      viewBox="0 0 420 270"
-      className="relative z-10 w-full h-auto overflow-visible"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {/* Ground shadow */}
-      <ellipse cx="215" cy="240" rx="165" ry="12" fill="#090C12" />
+const SMILE_PATH =
+  'M118 73.348c-4.432.063-9.664 1.052-13.621 3.832-1.223.883-1.012 2.062.336 1.894 4.508-.547 14.44-1.726 16.21.547 1.77 2.23-1.976 11.62-3.663 15.79-.504 1.26.59 1.769 1.726.8 7.41-6.231 9.348-19.242 7.832-21.137-.757-.925-4.388-1.79-8.82-1.726zM1.63 75.859c-.927.116-1.347 1.236-.368 2.121 16.508 14.902 38.359 23.872 62.613 23.872 17.305 0 37.43-5.43 51.281-15.66 2.273-1.688.297-4.254-2.02-3.204-15.534 6.57-32.421 9.77-47.788 9.77-22.778 0-44.8-6.273-62.653-16.633-.39-.231-.755-.304-1.064-.266z';
 
-      {/* Sleeping Polar Bear */}
-      <motion.g
-        style={{ transformOrigin: "215px 235px" }}
-        animate={{ scaleY: [1, 1.018, 1] }}
-        transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
-      >
-        {/* Back leg */}
-        <path
-          d="M312 204 C338 202, 360 198, 368 214 C374 226, 364 238, 344 238 L302 232 Z"
-          fill="#E4E4E7"
-          stroke="#A1A1AA"
-          strokeWidth="1.5"
-        />
-        {/* Body */}
-        <path
-          d="M110 218 C118 164, 178 122, 246 126 C298 129, 326 168, 336 226 L112 234 Z"
-          fill="#F4F4F5"
-          stroke="#A1A1AA"
-          strokeWidth="1.5"
-        />
-        {/* Highlight on bear's back */}
-        <path
-          d="M148 188 C164 146, 206 130, 248 134 C276 136, 294 156, 300 180 C268 192, 198 196, 148 188 Z"
-          fill="#FFFFFF"
-          opacity="0.9"
-        />
-        {/* Front resting paw */}
-        <path
-          d="M174 218 C196 208, 224 210, 248 218 C258 222, 258 234, 244 236 L176 236 C166 236, 166 222, 174 218 Z"
-          fill="#E4E4E7"
-          stroke="#A1A1AA"
-          strokeWidth="1.5"
-        />
-        {/* Head */}
-        <path
-          d="M138 206 C138 184, 114 174, 92 184 C74 192, 58 206, 58 218 C58 230, 78 236, 108 234 C128 232, 138 222, 138 206 Z"
-          fill="#FFFFFF"
-          stroke="#A1A1AA"
-          strokeWidth="1.5"
-        />
-        {/* Ears */}
-        <circle
-          cx="104"
-          cy="182"
-          r="9"
-          fill="#F4F4F5"
-          stroke="#A1A1AA"
-          strokeWidth="1.5"
-        />
-        <circle cx="132" cy="188" r="9" fill="#E4E4E7" stroke="#A1A1AA" strokeWidth="1.5" />
-        <circle cx="132" cy="189" r="4.5" fill="#27272A" />
-        {/* Closed sleeping eye */}
-        <path
-          d="M92 204 Q97 209 102 204"
-          stroke="#27272A"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        {/* Nose */}
-        <ellipse cx="62" cy="216" rx="6.5" ry="5" fill="#090C12" />
-        <circle cx="60" cy="214.5" r="1.6" fill="#71717A" />
-      </motion.g>
+export default function NotFoundPage() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const reduceMotion = useReducedMotion();
 
-      {/* Floating Zzzs */}
-      {[
-        { x: 54, y: 186, size: 15, delay: 0 },
-        { x: 46, y: 162, size: 19, delay: 0.7 },
-        { x: 38, y: 136, size: 22, delay: 1.4 },
-      ].map((z, i) => (
-        <motion.text
-          key={i}
-          x={z.x}
-          y={z.y}
-          fill="#A1A1AA"
-          fontFamily="monospace"
-          fontWeight="700"
-          fontSize={z.size}
-          animate={{ y: [0, -10, 0], opacity: [0.25, 0.9, 0.25] }}
-          transition={{
-            duration: 2.8,
-            repeat: Infinity,
-            delay: z.delay,
-            ease: "easeInOut",
-          }}
-        >
-          Z
-        </motion.text>
-      ))}
+  // The Amazon smile starts flipped into a frown and turns back on hover
+  const [smiling, setSmiling] = useState(false);
 
-      {/* Left Penguin holding the amber map */}
-      <motion.g
-        animate={{ y: [-2, 2, -2] }}
-        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-      >
-        {/* Feet */}
-        <ellipse cx="212" cy="133" rx="5" ry="2.5" fill="#F59E0B" />
-        <ellipse cx="226" cy="133" rx="5" ry="2.5" fill="#F59E0B" />
-        {/* Body */}
-        <ellipse cx="219" cy="112" rx="14" ry="21" fill="#090C12" stroke="#3F3F46" strokeWidth="1.5" />
-        {/* Belly */}
-        <ellipse cx="219" cy="116" rx="9" ry="14" fill="#F4F4F5" />
-        {/* Eyes */}
-        <circle cx="214" cy="100" r="2.2" fill="#FFFFFF" />
-        <circle cx="224" cy="100" r="2.2" fill="#FFFFFF" />
-        <circle cx="214.5" cy="100.3" r="1" fill="#090C12" />
-        <circle cx="224.5" cy="100.3" r="1" fill="#090C12" />
-        {/* Beak */}
-        <polygon points="219,103 215.5,107 222.5,107" fill="#FBBF24" />
-        {/* Folded Map */}
-        <path
-          d="M202 109 L213 113 L219 109 L225 113 L236 109 L236 125 L225 129 L219 125 L213 129 L202 125 Z"
-          fill="#F59E0B"
-          stroke="#B45309"
-          strokeWidth="1"
-        />
-        <line x1="213" y1="113" x2="213" y2="129" stroke="#D97706" strokeWidth="1" />
-        <line x1="225" y1="113" x2="225" y2="129" stroke="#D97706" strokeWidth="1" />
-        {/* Map highlight */}
-        <path d="M219 109 L225 113 L225 129 L219 125 Z" fill="#FBBF24" opacity="0.65" />
-      </motion.g>
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = 'Page not found | AWS Student Builder Group MUJ';
+    window.scrollTo(0, 0);
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
 
-      {/* Right Penguin scratching head with question bubble */}
-      <motion.g
-        animate={{ y: [2, -2, 2] }}
-        transition={{ duration: 3.1, repeat: Infinity, ease: "easeInOut" }}
-      >
-        {/* Feet */}
-        <ellipse cx="252" cy="133" rx="5" ry="2.5" fill="#F59E0B" />
-        <ellipse cx="266" cy="133" rx="5" ry="2.5" fill="#F59E0B" />
-        {/* Body */}
-        <ellipse cx="259" cy="110" rx="14" ry="23" fill="#090C12" stroke="#3F3F46" strokeWidth="1.5" />
-        {/* Belly */}
-        <ellipse cx="259" cy="115" rx="9" ry="15" fill="#F4F4F5" />
-        {/* Raised flipper scratching head */}
-        <path
-          d="M271 106 Q282 96 271 90"
-          stroke="#090C12"
-          strokeWidth="5"
-          strokeLinecap="round"
-        />
-        {/* Eyes */}
-        <circle cx="254" cy="96" r="2.2" fill="#FFFFFF" />
-        <circle cx="264" cy="96" r="2.2" fill="#FFFFFF" />
-        <circle cx="254.5" cy="95.8" r="1" fill="#090C12" />
-        <circle cx="264.5" cy="95.8" r="1" fill="#090C12" />
-        {/* Beak */}
-        <polygon points="259,99 255.5,103 262.5,103" fill="#FBBF24" />
-      </motion.g>
+  const handleGoBack = () => {
+    // If the user landed here directly there is no history to go back to
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
 
-      {/* Thought bubble with '?' */}
-      <motion.g
-        animate={{ y: [-3, 3, -3] }}
-        transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <circle cx="272" cy="82" r="2.5" fill="#F4F4F5" />
-        <circle cx="277" cy="75" r="3.5" fill="#F4F4F5" />
-        <rect x="276" y="48" width="26" height="22" rx="11" fill="#F4F4F5" />
-        <text
-          x="289"
-          y="64"
-          textAnchor="middle"
-          fill="#090C12"
-          fontFamily="monospace"
-          fontWeight="700"
-          fontSize="14"
-        >
-          ?
-        </text>
-      </motion.g>
-    </svg>
-  </div>
-);
-
-const NotFoundPage: React.FC = () => {
   return (
-    <main className="min-h-[calc(100dvh-4rem)] bg-[#07090E] text-zinc-100 flex items-center justify-center px-6 py-24 font-sans relative overflow-hidden">
-      {/* Subtle architectural grid background */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, #94a3b8 1px, transparent 1px), linear-gradient(to bottom, #94a3b8 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
+    <main className="relative min-h-[100dvh] pt-16 bg-[#f5f3ef] text-[#111111] aws-grid-bg overflow-hidden flex items-center justify-center">
+      {/* Soft ambient glow, same family as the hero */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
+        <motion.div
+          animate={reduceMotion ? undefined : { scale: [1, 1.08, 1], opacity: [0.16, 0.26, 0.16] }}
+          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute top-[34%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[420px] rounded-full bg-gradient-to-tr from-[#9b5cff] via-[#c084fc] to-[#fde68a] blur-[130px]"
+          style={{ opacity: 0.18 }}
+        />
+      </div>
 
-      <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 items-center gap-12">
-        {/* Left column: Copy + CTA */}
-        <div className="text-left">
-          <h1 className="text-6xl sm:text-7xl font-bold tracking-tight text-white mb-4">
-            Oops!
-          </h1>
-          <h2 className="text-2xl sm:text-3xl font-light text-amber-400 mb-4">
-            Where are we?
-          </h2>
-          <p className="text-zinc-400 text-base leading-relaxed max-w-sm mb-8">
-            The page you are looking for was moved, removed, renamed, or might
-            never have existed.
-          </p>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-sm px-6 py-3 transition-colors"
+      <div className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 py-14 sm:py-20 flex flex-col items-center text-center">
+        {/* Cloud logo: draws itself in, then floats */}
+        <motion.div
+          animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
+          transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+          onMouseEnter={() => setSmiling(true)}
+          onMouseLeave={() => setSmiling(false)}
+          onFocus={() => setSmiling(true)}
+          onBlur={() => setSmiling(false)}
+          className="relative w-44 sm:w-60 aspect-[450/310] mb-4 sm:mb-6 cursor-pointer"
+          aria-hidden="true"
+        >
+          <div className="absolute inset-0 bg-[#9b5cff]/10 rounded-full blur-2xl pointer-events-none" />
+          <svg
+            viewBox="90 120 450 310"
+            className="relative w-full h-full overflow-visible"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
           >
-            <Home className="h-4 w-4" />
-            Go Home
-          </Link>
-        </div>
+            <motion.path
+              d={CLOUD_PATH}
+              stroke="#111111"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+            />
+            <motion.g
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, delay: 0.9 }}
+            >
+              <g
+                style={{
+                  transformBox: 'fill-box',
+                  transformOrigin: 'center',
+                  transform: smiling ? 'scaleY(1)' : 'scaleY(-1)',
+                  transition: 'transform 400ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              >
+                <path
+                  d={SMILE_PATH}
+                  transform="translate(200, 160) scale(1.75)"
+                  fill="#9b5cff"
+                />
+              </g>
+            </motion.g>
+          </svg>
+        </motion.div>
 
-        {/* Right column: Animated lost scene */}
-        <div className="w-full">
-          <LostPolarScene />
-        </div>
+        {/* Headline */}
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col items-center"
+        >
+          <p className="text-7xl sm:text-8xl md:text-9xl font-bold tracking-[-0.06em] leading-none text-[#111111]">
+            404
+          </p>
+          <h1 className="mt-3 sm:mt-4 text-2xl sm:text-3xl md:text-4xl font-semibold tracking-[-0.04em] leading-tight text-[#111111]">
+            This page isn&apos;t in our cloud
+          </h1>
+          <p className="mt-3 text-sm sm:text-base text-[#5f5f5f] leading-relaxed max-w-md">
+            The link may be mistyped, or the page was moved or removed. Head back home to find
+            events, the team, and everything else the group is building.
+          </p>
+
+          {/* Request summary, styled like a console log entry */}
+          <div className="mt-7 sm:mt-8 w-full max-w-md rounded-2xl bg-white border border-black/10 shadow-xs text-left overflow-hidden">
+            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-black/10 bg-[#faf8f5]">
+              <span className="text-[11px] sm:text-xs font-semibold text-[#52525b]">
+                Request details
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[#7c3aed]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#9b5cff]" />
+                Not found
+              </span>
+            </div>
+            <dl className="divide-y divide-black/5 text-xs sm:text-sm">
+              <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                <dt className="text-[#666666] shrink-0">Path</dt>
+                <dd className="font-mono text-[#111111] text-right break-all">{pathname}</dd>
+              </div>
+              <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                <dt className="text-[#666666] shrink-0">Status</dt>
+                <dd className="font-semibold text-[#111111]">404 Not Found</dd>
+              </div>
+              <div className="flex items-start justify-between gap-4 px-4 py-2.5">
+                <dt className="text-[#666666] shrink-0">Site</dt>
+                <dd className="text-[#111111] text-right">AWS Student Builder Group MUJ</dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* Actions */}
+          <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4">
+            <Link
+              to="/"
+              className="group relative overflow-hidden w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#111111] text-white font-bold text-sm shadow-md transition-all duration-300 hover:text-white hover:shadow-[0_8px_30px_rgba(155,92,255,0.3)] hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f3ef]"
+            >
+              <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -skew-x-25 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000 ease-in-out" />
+              <Home className="relative z-10 w-4 h-4 text-[#b784ff]" />
+              <span className="relative z-10">Back to home</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleGoBack}
+              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white/80 hover:bg-white text-[#111111] font-semibold text-sm border border-black/10 hover:border-[#9b5cff]/50 shadow-sm transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center gap-2 backdrop-blur-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f3ef]"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Go back</span>
+            </button>
+          </div>
+        </motion.div>
       </div>
     </main>
   );
-};
-
-export default NotFoundPage;
+}
