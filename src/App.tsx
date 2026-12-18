@@ -21,7 +21,7 @@ export default function App() {
       
       <div className="min-h-[100dvh]">
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<LandingPage introDone={!showPreloader} />} />
           <Route path="/event/:id" element={<EventDetailsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

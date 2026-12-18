@@ -166,6 +166,9 @@ a:hover {
 /* ✨ SCROLL */
 html {
   scroll-behavior: smooth;
+  /* Reserve the scrollbar's space even while the preloader hides scrolling, so the
+     page doesn't shift sideways (about 7px) the moment the preloader ends. */
+  scrollbar-gutter: stable;
 }
 
 /* 🧠 DIVIDER */
