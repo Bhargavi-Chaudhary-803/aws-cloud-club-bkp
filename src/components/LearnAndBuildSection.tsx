@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { motion, useAnimationControls, useReducedMotion } from 'motion/react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface DeckCard {
   id: string;
@@ -71,13 +71,69 @@ const DECK_CARDS: DeckCard[] = [
   },
 ];
 
-const TICKER_ITEMS = [
-  'HANDS-ON WORKSHOPS',
-  'AWS PROFESSIONALS',
-  'STUDY JAMS & HACKATHONS',
-  '₹0 STUDENT PASS',
-  'FROM CAMPUS TO CLOUD',
-];
+// A paper pass with a tear-off stub. Pull the stub (or just click it) to go to events.
+function StudentPass() {
+  const reduceMotion = useReducedMotion();
+  const stub = useAnimationControls();
+  const dragged = useRef(false);
+
+  const goToEvents = () => {
+    document.getElementById('events')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+
+  const tearOff = async () => {
+    if (!reduceMotion) {
+      await stub.start({ x: 24, y: 90, rotate: 14, opacity: 0, transition: { duration: 0.4, ease: 'easeIn' } });
+    }
+    goToEvents();
+    // Put the stub back for the next visit
+    stub.set({ x: 0, y: -12, rotate: 0 });
+    stub.start({ y: 0, opacity: 1, transition: { delay: 0.6, duration: 0.3 } });
+  };
+
+  // Half circles punched out along the perforation, filled with the section colour
+  const notch = 'absolute w-5 h-5 rounded-full bg-white border border-black/20';
+
+  return (
+    <div className="max-w-2xl mx-auto flex flex-col sm:flex-row -rotate-1 text-[#111111]">
+      <div className="relative flex-1 overflow-hidden bg-[#f5f3ef] border border-black/20 rounded-t-xl sm:rounded-tr-none sm:rounded-l-xl p-5 sm:p-6 flex items-center gap-5">
+        <span className="text-5xl sm:text-6xl font-bold tracking-[-0.06em] leading-none text-[#9b5cff]">₹0</span>
+        <div>
+          <p className="font-bold tracking-tight text-base sm:text-lg">Student Member Pass</p>
+          <p className="text-xs sm:text-sm text-[#52525b] leading-relaxed">
+            Admits any enrolled MUJ student, every year and branch.
+          </p>
+        </div>
+        <span className={`${notch} -bottom-2.5 -left-2.5 sm:hidden`} />
+        <span className={`${notch} -bottom-2.5 -right-2.5 sm:bottom-auto sm:-top-2.5`} />
+        <span className={`${notch} hidden sm:block -bottom-2.5 -right-2.5`} />
+      </div>
+
+      <motion.a
+        href="#events"
+        draggable={false}
+        animate={stub}
+        drag={!reduceMotion}
+        dragSnapToOrigin
+        dragElastic={0.6}
+        whileHover={reduceMotion ? undefined : { rotate: 3, x: 4 }}
+        onPointerDown={() => (dragged.current = false)}
+        onDragStart={() => (dragged.current = true)}
+        onDragEnd={(_, info) => {
+          if (Math.hypot(info.offset.x, info.offset.y) > 60) tearOff();
+        }}
+        onClick={(e) => {
+          e.preventDefault();
+          if (!dragged.current || e.detail === 0) tearOff();
+        }}
+        className="relative z-10 touch-none cursor-grab active:cursor-grabbing bg-[#111111] text-white rounded-b-xl sm:rounded-bl-none sm:rounded-r-xl border-t-2 sm:border-t-0 sm:border-l-2 border-dashed border-white/50 px-7 py-4 sm:w-44 flex flex-col items-center justify-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
+      >
+        <span className="font-bold text-sm">See events</span>
+        <span className="mt-1 text-[11px] text-white/60">tear here</span>
+      </motion.a>
+    </div>
+  );
+}
 
 export default function LearnAndBuildSection() {
   const [activeIndex, setActiveIndex] = useState(2);
@@ -244,33 +300,8 @@ export default function LearnAndBuildSection() {
           </button>
         </div>
 
-        {/* Print-Tape Ticker Strip */}
-        <div className="bg-[#111111] text-white py-3 mb-10 sm:mb-12 overflow-hidden border-y border-black">
-          <motion.div
-            animate={{ x: ['0%', '-50%'] }}
-            transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
-            className="flex whitespace-nowrap w-max"
-          >
-            {[0, 1].map((dup) => (
-              <div key={dup} className="flex items-center gap-7 px-3.5">
-                {TICKER_ITEMS.map((item, i) => (
-                  <span
-                    key={`${dup}-${i}`}
-                    className="text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase flex items-center gap-7"
-                  >
-                    <span className={i % 2 === 1 ? 'text-[#b784ff]' : 'text-white'}>
-                      {item}
-                    </span>
-                    <span className="text-white/30">/</span>
-                  </span>
-                ))}
-              </div>
-            ))}
-          </motion.div>
-        </div>
-
         {/* Clean 4-Column Editorial Index (No Box Cards) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-12">
           {[0, 1, 3, 4].map((cardIdx, colIdx) => {
             const card = DECK_CARDS[cardIdx];
             const isActive = activeIndex === cardIdx;
@@ -307,19 +338,7 @@ export default function LearnAndBuildSection() {
           })}
         </div>
 
-        {/* Warm Cream Student Member Pass Strip */}
-        <div className="rounded-xl bg-[#f5f3ef] border border-black/10 px-5 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-xs sm:text-sm text-[#52525b] text-center sm:text-left">
-            <strong className="text-[#111111]">₹0 Student Member Pass:</strong> open to all enrolled students at Manipal University Jaipur across every year and branch.
-          </div>
-          <a
-            href="#events"
-            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111111] text-white text-xs sm:text-sm font-bold hover:bg-[#9b5cff] transition-colors shrink-0"
-          >
-            <span>Explore Events</span>
-            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-          </a>
-        </div>
+        <StudentPass />
       </div>
     </section>
   );
