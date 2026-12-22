@@ -1,7 +1,7 @@
 /**
- * Static version of the AWS SBG chip logo (9 x 9 pixel grid).
- * Shares its geometry and viewBox with LaserLogoBuild, so the preloader's
- * finished logo and the hero logo line up exactly.
+- Static version of the AWS SBG chip logo (9 x 9 pixel grid).
+- Shares its geometry and viewBox with LaserLogoBuild, so the preloader's
+- finished logo and the hero logo line up exactly.
  */
 
 /** Each entry is a row (top to bottom); the numbers are the filled columns. */
@@ -31,11 +31,7 @@ export default function ChipLogo({ className = '' }: { className?: string }) {
       className={className}
       xmlns="http://www.w3.org/2000/svg"
     >
-      <g
-        fill={CHIP_PURPLE}
-        shapeRendering="crispEdges"
-        className="transition-all duration-300 group-hover:drop-shadow-[0_0_12px_rgba(155,92,255,0.7)]"
-      >
+      <g fill={CHIP_PURPLE} shapeRendering="crispEdges">
         {CHIP_ROWS.flatMap((cols, r) =>
           cols.map((c) => (
             <rect
