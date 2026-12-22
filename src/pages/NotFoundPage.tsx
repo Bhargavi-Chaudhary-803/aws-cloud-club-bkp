@@ -66,7 +66,7 @@ function FallingCloud404({ reduceMotion }: { reduceMotion: boolean }) {
       ref={scope}
       role="img"
       aria-label="404"
-      className="flex items-end justify-center gap-2 sm:gap-4 leading-none font-bold select-none text-[clamp(4.5rem,24vw,9rem)] lg:text-[clamp(6rem,12vw,10.5rem)]"
+      className="flex items-end justify-center gap-1.5 sm:gap-4 leading-none font-bold select-none text-[clamp(3.75rem,20vw,7.5rem)] lg:text-[clamp(6rem,12vw,10.5rem)]"
     >
       <motion.span className="inline-block" style={{ rotate: leftPush, originX: 0, originY: 0.85 }}>
         <span className="four-left inline-block" style={{ transformOrigin: '0% 85%' }}>
@@ -184,34 +184,34 @@ export default function NotFoundPage() {
   };
 
   return (
-    <main className="min-h-[100dvh] pt-16 bg-[#f5f3ef] text-[#111111] aws-grid-bg overflow-hidden flex flex-col">
-      <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col justify-center">
-        <div className="grid items-center gap-8 lg:grid-cols-2">
+    <main className="min-h-[100dvh] pt-20 sm:pt-16 bg-[#f5f3ef] text-[#111111] aws-grid-bg overflow-x-hidden flex flex-col">
+      <div className="flex-1 w-full max-w-6xl mx-auto px-5 sm:px-6 py-6 sm:py-8 flex flex-col justify-center">
+        <div className="grid items-center gap-6 lg:gap-8 lg:grid-cols-2">
           {/* Stage: the digits stand on a solid floor. First in the DOM so it leads on phones. */}
-          <div className="lg:order-2">
+          <div className="lg:order-2 w-full max-w-sm sm:max-w-md lg:max-w-none mx-auto">
             <div className="border-b-[3px] border-[#111111] pb-1">
               <FallingCloud404 reduceMotion={reduceMotion} />
             </div>
-            <p className="mt-2 flex justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-[#5f5f5f]">
+            <p className="mt-2 flex justify-between gap-4 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#5f5f5f]">
               <span>Error 404</span>
               <span className="text-right">Drag the cloud</span>
             </p>
           </div>
 
-          <div className="lg:order-1">
-            <h1 className="text-5xl sm:text-7xl font-bold tracking-[-0.055em] leading-[0.95]">
+          <div className="lg:order-1 text-center lg:text-left">
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-[-0.055em] leading-[0.95]">
               This page
               <br />
               isn&apos;t in <span className="text-[#9b5cff]">our cloud.</span>
             </h1>
-            <p className="mt-4 text-sm sm:text-base text-[#5f5f5f] leading-relaxed max-w-md">
+            <p className="mt-4 text-sm sm:text-base text-[#5f5f5f] leading-relaxed max-w-md mx-auto lg:mx-0">
               Nothing lives at <span className="font-mono text-[#111111] break-all">{pathname}</span>. It may have
               moved, or the link is mistyped.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-col sm:flex-row justify-center lg:justify-start gap-3">
               <Link
                 to="/"
-                className="px-7 py-3 rounded-xl bg-[#111111] hover:bg-[#9b5cff] text-white hover:!text-white font-bold text-sm flex items-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
+                className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#111111] hover:bg-[#9b5cff] text-white hover:!text-white font-bold text-sm flex items-center justify-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
               >
                 <Home className="w-4 h-4 shrink-0" />
                 Back to home
@@ -219,7 +219,7 @@ export default function NotFoundPage() {
               <button
                 type="button"
                 onClick={handleGoBack}
-                className="px-7 py-3 rounded-xl border-2 border-[#111111] font-bold text-sm flex items-center gap-2 hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
+                className="w-full sm:w-auto px-7 py-3 rounded-xl border-2 border-[#111111] font-bold text-sm flex items-center justify-center gap-2 hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" />
                 Go back
@@ -228,7 +228,7 @@ export default function NotFoundPage() {
           </div>
         </div>
 
-        <nav aria-label="Other places to go" className="mt-10 grid gap-x-8 gap-y-3 sm:grid-cols-3">
+        <nav aria-label="Other places to go" className="mt-8 lg:mt-10 grid gap-y-4 gap-x-8 sm:grid-cols-3">
           {NEXT_LINKS.map((item) => {
             const inner = (
               <>
