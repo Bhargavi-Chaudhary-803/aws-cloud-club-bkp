@@ -76,19 +76,44 @@ function StudentPass() {
   const reduceMotion = useReducedMotion();
   const stub = useAnimationControls();
   const dragged = useRef(false);
+  const tearing = useRef(false);
 
   const goToEvents = () => {
-    document.getElementById('events')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    const el = document.getElementById('events');
+    if (el) {
+      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    } else {
+      window.location.hash = 'events';
+    }
   };
 
   const tearOff = async () => {
-    if (!reduceMotion) {
-      await stub.start({ x: 24, y: 90, rotate: 14, opacity: 0, transition: { duration: 0.4, ease: 'easeIn' } });
+    if (tearing.current) return;
+    tearing.current = true;
+
+    // Strictly scroll to events whether the animation finishes or not
+    const scrollTimer = window.setTimeout(() => {
+      goToEvents();
+    }, reduceMotion ? 0 : 280);
+
+    try {
+      if (!reduceMotion) {
+        await stub.start({
+          x: 24,
+          y: 90,
+          rotate: 14,
+          opacity: 0,
+          transition: { duration: 0.35, ease: 'easeIn' },
+        });
+      }
+    } finally {
+      window.clearTimeout(scrollTimer);
+      goToEvents();
+      // Put the stub back for the next visit
+      stub.set({ x: 0, y: -12, rotate: 0 });
+      await stub.start({ y: 0, opacity: 1, transition: { delay: 0.6, duration: 0.3 } });
+      tearing.current = false;
     }
-    goToEvents();
-    // Put the stub back for the next visit
-    stub.set({ x: 0, y: -12, rotate: 0 });
-    stub.start({ y: 0, opacity: 1, transition: { delay: 0.6, duration: 0.3 } });
   };
 
   // Half circles punched out along the perforation, filled with the section colour
@@ -114,19 +139,27 @@ function StudentPass() {
         draggable={false}
         animate={stub}
         drag={!reduceMotion}
-        dragSnapToOrigin
+        dragSnapToOrigin={!tearing.current}
         dragElastic={0.6}
         whileHover={reduceMotion ? undefined : { rotate: 3, x: 4 }}
-        onPointerDown={() => (dragged.current = false)}
-        onDragStart={() => (dragged.current = true)}
+        onPointerDown={() => {
+          dragged.current = false;
+        }}
+        onDragStart={() => {
+          dragged.current = true;
+        }}
         onDragEnd={(_, info) => {
-          if (Math.hypot(info.offset.x, info.offset.y) > 60) tearOff();
+          if (Math.hypot(info.offset.x, info.offset.y) > 24 || Math.hypot(info.velocity.x, info.velocity.y) > 250) {
+            tearOff();
+          }
         }}
         onClick={(e) => {
           e.preventDefault();
-          if (!dragged.current || e.detail === 0) tearOff();
+          if (!dragged.current || e.detail === 0) {
+            tearOff();
+          }
         }}
-        className="relative z-10 touch-none cursor-grab active:cursor-grabbing bg-[#111111] text-white rounded-b-xl sm:rounded-bl-none sm:rounded-r-xl border-t-2 sm:border-t-0 sm:border-l-2 border-dashed border-white/50 px-7 py-4 sm:w-44 flex flex-col items-center justify-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
+        className="relative z-10 touch-none cursor-grab active:cursor-grabbing bg-[#111111] text-white hover:!text-white rounded-b-xl sm:rounded-bl-none sm:rounded-r-xl border-t-2 sm:border-t-0 sm:border-l-2 border-dashed border-white/50 px-7 py-4 sm:w-44 flex flex-col items-center justify-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
       >
         <span className="font-bold text-sm">See events</span>
         <span className="mt-1 text-[11px] text-white/60">tear here</span>
