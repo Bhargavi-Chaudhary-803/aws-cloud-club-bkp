@@ -175,8 +175,8 @@ export default function NotFoundPage() {
   }, []);
 
   const handleGoBack = () => {
-    // If the user landed here directly there is no history to go back to
-    if (window.history.length > 1) {
+    // React Router tracks in-app history index in history.state.idx
+    if (window.history.state?.idx > 0) {
       navigate(-1);
     } else {
       navigate('/');
@@ -211,9 +211,9 @@ export default function NotFoundPage() {
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 to="/"
-                className="px-7 py-3 rounded-xl bg-[#111111] hover:bg-[#9b5cff] text-white font-bold text-sm flex items-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
+                className="px-7 py-3 rounded-xl bg-[#111111] hover:bg-[#9b5cff] text-white hover:!text-white font-bold text-sm flex items-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
               >
-                <Home className="w-4 h-4" />
+                <Home className="w-4 h-4 shrink-0" />
                 Back to home
               </Link>
               <button
@@ -221,7 +221,7 @@ export default function NotFoundPage() {
                 onClick={handleGoBack}
                 className="px-7 py-3 rounded-xl border-2 border-[#111111] font-bold text-sm flex items-center gap-2 hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-4 h-4 shrink-0" />
                 Go back
               </button>
             </div>
@@ -253,7 +253,6 @@ export default function NotFoundPage() {
           })}
         </nav>
       </div>
-
     </main>
   );
 }
