@@ -1,14 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-  type Variants,
-} from 'motion/react';
+import { motion, useAnimate, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { ArrowLeft, ArrowUpRight, Home } from 'lucide-react';
 
 const CLOUD_PATH =
@@ -17,367 +9,135 @@ const CLOUD_PATH =
 const SMILE_PATH =
   'M118 73.348c-4.432.063-9.664 1.052-13.621 3.832-1.223.883-1.012 2.062.336 1.894 4.508-.547 14.44-1.726 16.21.547 1.77 2.23-1.976 11.62-3.663 15.79-.504 1.26.59 1.769 1.726.8 7.41-6.231 9.348-19.242 7.832-21.137-.757-.925-4.388-1.79-8.82-1.726zM1.63 75.859c-.927.116-1.347 1.236-.368 2.121 16.508 14.902 38.359 23.872 62.613 23.872 17.305 0 37.43-5.43 51.281-15.66 2.273-1.688.297-4.254-2.02-3.204-15.534 6.57-32.421 9.77-47.788 9.77-22.778 0-44.8-6.273-62.653-16.633-.39-.231-.755-.304-1.064-.266z';
 
-const GLYPHS = '0123456789';
-const JUMBLE_COLORS = ['#b784ff', '#9b5cff', '#d8b4fe', '#c084fc'];
+/* ------------------------------------------------------------------ */
+/* The cloud drops into the gap, knocks both 4s, and is sorry.        */
+/* One sequence, then everything rests. Drag the cloud to push them.  */
+/* ------------------------------------------------------------------ */
 
-const TICKER_ITEMS = [
-  '404 PAGE NOT FOUND',
-  'RESOURCE MISSING',
-  'CHECK THE URL',
-  'BACK TO HOME',
-];
+function FallingCloud404({ reduceMotion }: { reduceMotion: boolean }) {
+  const [scope, animate] = useAnimate<HTMLDivElement>();
+  const [landed, setLanded] = useState(reduceMotion);
+  const [cheered, setCheered] = useState(false);
 
-const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-
-// Same scramble-then-lock effect the preloader uses
-function useDecipher(target: string, startDelay: number, duration: number, skip: boolean) {
-  const [chars, setChars] = useState<string[]>(() =>
-    skip ? target.split('') : target.split('').map(randomGlyph)
-  );
-  const [resolved, setResolved] = useState(skip ? target.length : 0);
+  const dragX = useMotionValue(0);
+  const leftPush = useTransform(dragX, [-90, 0], [-16, 0]);
+  const rightPush = useTransform(dragX, [0, 90], [0, 16]);
 
   useEffect(() => {
-    if (skip) {
-      setChars(target.split(''));
-      setResolved(target.length);
-      return;
-    }
-    let raf = 0;
-    let last = 0;
-    const t0 = performance.now();
+    if (reduceMotion) return;
+    let cancelled = false;
 
-    const tick = (now: number) => {
-      const elapsed = now - t0;
-      if (elapsed >= startDelay + duration) {
-        setResolved(target.length);
-        setChars(target.split(''));
-        return;
-      }
-      if (now - last > 50) {
-        last = now;
-        const progress = Math.min(Math.max((elapsed - startDelay) / duration, 0), 1);
-        const r = Math.floor(progress * target.length);
-        setResolved(r);
-        setChars(target.split('').map((c, i) => (i < r ? c : randomGlyph())));
-      }
-      raf = requestAnimationFrame(tick);
+    const run = async () => {
+      // Fall: accelerates, stretches slightly
+      animate('.ground', { opacity: [0, 1], scaleX: [0.3, 1] }, { duration: 0.5, delay: 0.35, ease: 'easeIn' });
+      await animate(
+        '.drop',
+        { y: [-700, 0], scaleX: [0.92, 0.92], scaleY: [1.1, 1.1] },
+        { duration: 0.5, delay: 0.35, ease: [0.55, 0, 1, 0.45] }
+      );
+      if (cancelled) return;
+
+      // Impact: cloud flattens, the 4s get shoved off balance
+      animate('.four-left', { x: -16, rotate: -15 }, { duration: 0.16, ease: 'easeOut' });
+      animate('.four-right', { x: 16, rotate: 19 }, { duration: 0.18, ease: 'easeOut' });
+      await animate('.drop', { scaleX: 1.2, scaleY: 0.76 }, { duration: 0.09, ease: 'easeOut' });
+      if (cancelled) return;
+
+      // Recovery: each settles at its own pace. The right 4 stays a bit crooked.
+      animate('.drop', { scaleX: 1, scaleY: 1 }, { type: 'spring', stiffness: 520, damping: 13 });
+      animate('.four-left', { x: 0, rotate: 0 }, { type: 'spring', stiffness: 260, damping: 11 });
+      animate('.four-right', { x: 6, rotate: 7 }, { type: 'spring', stiffness: 170, damping: 9, delay: 0.05 });
+
+      // The frown arrives a beat late
+      await new Promise((r) => setTimeout(r, 420));
+      if (!cancelled) setLanded(true);
     };
 
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, startDelay, duration, skip]);
+    run();
+    return () => {
+      cancelled = true;
+    };
+  }, [animate, reduceMotion]);
 
-  return { chars, resolved };
-}
-
-function Digit({ char, locked, index }: { char: string; locked: boolean; index: number }) {
-  const color = locked ? '#111111' : JUMBLE_COLORS[(index + char.charCodeAt(0)) % JUMBLE_COLORS.length];
-  return (
-    <span
-      style={{ color }}
-      className={`inline-block w-[0.62em] text-center tabular-nums transition-colors duration-100 ${
-        locked ? '' : 'drop-shadow-[0_0_10px_rgba(183,132,255,0.6)]'
-      }`}
-    >
-      {char}
-    </span>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Intro: the request is traced hop by hop through the "cloud" and     */
-/* dies at the last one. Then the dark panel wipes away upward.        */
-/* ------------------------------------------------------------------ */
-
-type Hop = { label: string; ms: string; status: string; ok: boolean };
-
-const HOP_INTERVAL = 380;
-
-function TraceSequence({ path, onDone }: { path: string; onDone: () => void }) {
-  const hops: Hop[] = [
-    { label: 'edge location', ms: '12 ms', status: 'OK', ok: true },
-    { label: 'dns lookup', ms: '31 ms', status: 'OK', ok: true },
-    { label: 'cdn cache', ms: '48 ms', status: 'MISS', ok: true },
-    { label: 'bucket lookup', ms: '--', status: 'NoSuchKey', ok: false },
-  ];
-
-  const [shown, setShown] = useState(0);
-  const failed = shown >= hops.length;
-
-  useEffect(() => {
-    if (shown < hops.length) {
-      const t = setTimeout(() => setShown((s) => s + 1), shown === 0 ? 450 : HOP_INTERVAL);
-      return () => clearTimeout(t);
-    }
-    // Hold on the failure for a beat, then hand over
-    const t = setTimeout(onDone, 750);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown]);
+  const frowning = landed && !cheered;
 
   return (
-    <motion.div
-      role="status"
-      aria-label="Tracing the request for this page"
-      initial={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-      exit={{ clipPath: 'inset(0% 0% 100% 0%)' }}
-      transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1] }}
-      onClick={onDone}
-      className="absolute inset-0 z-30 bg-[#111111] text-white flex items-center justify-center px-4 cursor-pointer"
+    <div
+      ref={scope}
+      role="img"
+      aria-label="404"
+      className="flex items-end justify-center gap-2 sm:gap-4 leading-none font-bold select-none text-[clamp(4.5rem,24vw,9rem)] lg:text-[clamp(6rem,12vw,10.5rem)]"
     >
-      <motion.div
-        animate={failed ? { x: [0, -7, 6, -4, 2, 0] } : { x: 0 }}
-        transition={{ duration: 0.38, ease: 'easeOut' }}
-        className="w-full max-w-md font-mono text-[12px] sm:text-sm leading-7"
-      >
-        <p className="text-white/50 break-all">
-          <span className="text-[#b784ff]">$</span> trace {path}
-        </p>
+      <motion.span className="inline-block" style={{ rotate: leftPush, originX: 0, originY: 0.85 }}>
+        <span className="four-left inline-block" style={{ transformOrigin: '0% 85%' }}>
+          4
+        </span>
+      </motion.span>
 
-        {hops.slice(0, shown).map((hop, i) => (
-          <motion.p
-            key={hop.label}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.2 }}
-            className="flex items-baseline gap-3"
-          >
-            <span className="text-white/30 tabular-nums">{i + 1}</span>
-            <span className={hop.ok ? 'text-white' : 'text-[#b784ff]'}>{hop.label}</span>
-            <span className="flex-1 border-b border-dotted border-white/20 translate-y-[-4px]" />
-            <span className="text-white/40 tabular-nums">{hop.ms}</span>
-            <span className={`w-20 text-right ${hop.ok ? 'text-white/70' : 'text-[#b784ff] font-bold'}`}>
-              {hop.status}
-            </span>
-          </motion.p>
-        ))}
-
-        {/* Progress rail: fills per hop, turns solid purple on failure */}
-        <div className="mt-5 h-[3px] w-full bg-white/10 overflow-hidden rounded-full">
-          <motion.div
-            className="h-full bg-[#b784ff]"
-            initial={{ width: '0%' }}
-            animate={{ width: `${Math.min(shown / hops.length, 1) * 100}%` }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
+      <div className="relative z-10">
+        <div className="absolute -bottom-1 left-[12%] right-[12%]">
+          <div
+            className="ground h-[6px] rounded-[50%] bg-black/15"
+            style={{ opacity: reduceMotion ? 1 : 0 }}
           />
         </div>
-        <p className="mt-3 text-[11px] text-white/35">Tap anywhere to skip</p>
-      </motion.div>
-    </motion.div>
-  );
-}
 
-/* ------------------------------------------------------------------ */
-/* Content: staggered reveal, cloud follows the pointer                */
-/* ------------------------------------------------------------------ */
-
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.25 } },
-};
-
-const rise: Variants = {
-  hidden: { opacity: 0, y: 16, filter: 'blur(6px)' },
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } },
-};
-
-function NotFoundContent({
-  pathname,
-  reduceMotion,
-  onGoBack,
-}: {
-  pathname: string;
-  reduceMotion: boolean;
-  onGoBack: () => void;
-}) {
-  // The Amazon smile starts flipped into a frown and turns back on hover
-  const [smiling, setSmiling] = useState(false);
-  const { chars, resolved } = useDecipher('44', 150, 1000, reduceMotion);
-
-  // Pointer parallax: the cloud drifts toward the cursor, the digits lean away
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const sx = useSpring(px, { stiffness: 90, damping: 14, mass: 0.6 });
-  const sy = useSpring(py, { stiffness: 90, damping: 14, mass: 0.6 });
-  const cloudX = useTransform(sx, (v) => v * 26);
-  const cloudY = useTransform(sy, (v) => v * 18);
-  const cloudRotate = useTransform(sx, (v) => v * 5);
-  const digitX = useTransform(sx, (v) => v * -8);
-
-  const onPointerMove = useCallback(
-    (e: React.PointerEvent<HTMLElement>) => {
-      if (reduceMotion || e.pointerType === 'touch') return;
-      const r = e.currentTarget.getBoundingClientRect();
-      px.set((e.clientX - r.left) / r.width - 0.5);
-      py.set((e.clientY - r.top) / r.height - 0.5);
-    },
-    [px, py, reduceMotion]
-  );
-
-  const onPointerLeave = useCallback(() => {
-    px.set(0);
-    py.set(0);
-  }, [px, py]);
-
-  const stageRef = useRef<HTMLDivElement>(null);
-
-  return (
-    <motion.div
-      ref={stageRef}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
-      variants={container}
-      initial={reduceMotion ? false : 'hidden'}
-      animate="show"
-      className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 flex flex-col items-center text-center"
-    >
-      {/* 4 [cloud] 4 */}
-      <motion.div
-        variants={rise}
-        onMouseEnter={() => setSmiling(true)}
-        onMouseLeave={() => setSmiling(false)}
-        role="img"
-        aria-label="404"
-        style={{ fontSize: 'clamp(4.5rem, 20vh, 10rem)' }}
-        className="flex items-center justify-center gap-1 sm:gap-3 leading-none font-bold tracking-[-0.06em] cursor-pointer select-none"
-      >
-        <motion.span style={{ x: reduceMotion ? 0 : digitX }} className="inline-flex">
-          <Digit char={chars[0]} locked={resolved > 0} index={0} />
-        </motion.span>
-
-        <motion.div style={reduceMotion ? undefined : { x: cloudX, y: cloudY, rotate: cloudRotate }}>
+        <motion.div
+          drag={!reduceMotion && landed}
+          dragConstraints={{ top: 0, right: 0, bottom: 0, left: 0 }}
+          dragElastic={0.5}
+          dragTransition={{ bounceStiffness: 420, bounceDamping: 14 }}
+          style={{ x: dragX }}
+          onHoverStart={() => setCheered(true)}
+          onHoverEnd={() => setCheered(false)}
+          onTapStart={() => setCheered(true)}
+          onTap={() => setCheered(false)}
+          onTapCancel={() => setCheered(false)}
+          whileDrag={{ cursor: 'grabbing' }}
+          className="relative cursor-grab touch-none"
+        >
           <motion.div
-            animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
-            transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-            className="relative"
+            className="drop"
+            initial={reduceMotion ? false : { y: -700 }}
+            style={{ originX: 0.5, originY: 1 }}
           >
-            <div className="absolute inset-0 bg-[#9b5cff]/15 rounded-full blur-2xl pointer-events-none" />
-            <svg
-              viewBox="90 120 450 310"
-              className="relative h-[0.8em] w-auto overflow-visible"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <motion.path
-                d={CLOUD_PATH}
-                stroke="#111111"
-                strokeWidth="9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ duration: 1.1, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              />
+            <svg viewBox="90 120 450 310" className="block h-[0.8em] w-auto overflow-visible" fill="none">
+              <path d={CLOUD_PATH} stroke="#111111" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
               <motion.g
-                initial={reduceMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4, delay: 0.9 }}
+                initial={false}
+                animate={{ scaleY: frowning ? -1 : 1 }}
+                transition={{ type: 'spring', stiffness: 380, damping: 14 }}
               >
-                <g
-                  style={{
-                    transformBox: 'fill-box',
-                    transformOrigin: 'center',
-                    transform: smiling ? 'scaleY(1)' : 'scaleY(-1)',
-                    transition: 'transform 400ms cubic-bezier(0.22, 1, 0.36, 1)',
-                  }}
-                >
-                  <path d={SMILE_PATH} transform="translate(200, 160) scale(1.75)" fill="#9b5cff" />
-                </g>
+                <path d={SMILE_PATH} transform="translate(200, 160) scale(1.75)" fill="#9b5cff" />
               </motion.g>
             </svg>
           </motion.div>
         </motion.div>
-
-        <motion.span style={{ x: reduceMotion ? 0 : digitX }} className="inline-flex">
-          <Digit char={chars[1]} locked={resolved > 1} index={1} />
-        </motion.span>
-      </motion.div>
-
-      <motion.h1
-        variants={rise}
-        className="mt-4 text-2xl sm:text-4xl font-semibold tracking-[-0.045em] leading-tight text-[#111111]"
-      >
-        This page isn&apos;t in <span className="text-[#9b5cff]">our cloud</span>
-      </motion.h1>
-
-      <motion.p variants={rise} className="mt-2 text-sm sm:text-base text-[#5f5f5f] leading-relaxed max-w-md">
-        Nothing lives at <span className="font-mono text-[#111111] break-all">{pathname}</span>. It may have
-        moved, or the link is mistyped.
-      </motion.p>
-
-      {/* Actions */}
-      <motion.div
-        variants={rise}
-        className="mt-6 flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4"
-      >
-        <Link
-          to="/"
-          className="group relative overflow-hidden w-full sm:w-auto px-7 py-3 rounded-xl bg-[#111111] text-white font-bold text-sm shadow-md transition-all duration-300 hover:text-white hover:shadow-[0_8px_30px_rgba(155,92,255,0.3)] hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f3ef]"
-        >
-          <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -skew-x-25 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000 ease-in-out" />
-          <Home className="relative z-10 w-4 h-4 text-[#b784ff]" />
-          <span className="relative z-10">Back to home</span>
-        </Link>
-
-        <button
-          type="button"
-          onClick={onGoBack}
-          className="w-full sm:w-auto px-7 py-3 rounded-xl bg-white/80 hover:bg-white text-[#111111] font-semibold text-sm border border-black/10 hover:border-[#9b5cff]/50 shadow-sm transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center gap-2 backdrop-blur-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f3ef]"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Go back</span>
-        </button>
-      </motion.div>
-
-      {/* Where to next: same top-ruled index as the Learn & Build section */}
-      <div className="mt-8 grid grid-cols-3 gap-4 sm:gap-8 w-full max-w-xl text-left">
-        {[
-          { title: 'Latest event', sub: 'Cloud Quest recap and photos', to: '/event/3' },
-          {
-            title: 'Meetup',
-            sub: 'RSVP for upcoming sessions',
-            href: 'https://www.meetup.com/aws-cloud-club-at-manipal-university-jaipur/',
-          },
-          { title: 'Instagram', sub: 'Stories from campus', href: 'https://www.instagram.com/awssbg_muj/' },
-        ].map((item) => {
-          const inner = (
-            <>
-              <span className="flex items-center justify-between gap-2 text-sm sm:text-base font-bold tracking-tight text-[#111111] group-hover:text-[#9b5cff] transition-colors">
-                {item.title}
-                <ArrowUpRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </span>
-              <span className="hidden sm:block mt-1 text-xs text-[#5f5f5f] leading-relaxed">{item.sub}</span>
-            </>
-          );
-          const cls =
-            'group block pt-3 pb-1 border-t-2 border-black/15 hover:border-[#9b5cff] transition-colors duration-200';
-          return (
-            <motion.div key={item.title} variants={rise}>
-              {item.to ? (
-                <Link to={item.to} className={cls}>
-                  {inner}
-                </Link>
-              ) : (
-                <a href={item.href} target="_blank" rel="noopener noreferrer" className={cls}>
-                  {inner}
-                </a>
-              )}
-            </motion.div>
-          );
-        })}
       </div>
-    </motion.div>
+
+      <motion.span className="inline-block" style={{ rotate: rightPush, originX: 1, originY: 0.85 }}>
+        <span className="four-right inline-block" style={{ transformOrigin: '100% 85%' }}>
+          4
+        </span>
+      </motion.span>
+    </div>
   );
 }
+
+const NEXT_LINKS = [
+  { title: 'Latest event', sub: 'Cloud Quest recap and photos', to: '/event/3' },
+  {
+    title: 'Meetup',
+    sub: 'RSVP for upcoming sessions',
+    href: 'https://www.meetup.com/aws-cloud-club-at-manipal-university-jaipur/',
+  },
+  { title: 'Instagram', sub: 'Stories from campus', href: 'https://www.instagram.com/awssbg_muj/' },
+];
 
 export default function NotFoundPage() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const reduceMotion = !!useReducedMotion();
-
-  // Trace intro plays once per mount; skipped entirely for reduced motion
-  const [tracing, setTracing] = useState(!reduceMotion);
-  const finishTrace = useCallback(() => setTracing(false), []);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -424,52 +184,76 @@ export default function NotFoundPage() {
   };
 
   return (
-    <main className="relative min-h-[100dvh] pt-16 bg-[#f5f3ef] text-[#111111] aws-grid-bg overflow-hidden flex flex-col">
-      {/* STAGE */}
-      <div className="relative flex-1 flex items-center justify-center">
-        {/* Ambient glow, same family as the hero */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
-          <motion.div
-            animate={reduceMotion ? undefined : { scale: [1, 1.08, 1], opacity: [0.16, 0.28, 0.16] }}
-            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[440px] rounded-full bg-gradient-to-tr from-[#9b5cff] via-[#c084fc] to-[#fde68a] blur-[130px]"
-            style={{ opacity: 0.2 }}
-          />
+    <main className="min-h-[100dvh] pt-16 bg-[#f5f3ef] text-[#111111] aws-grid-bg overflow-hidden flex flex-col">
+      <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col justify-center">
+        <div className="grid items-center gap-8 lg:grid-cols-2">
+          {/* Stage: the digits stand on a solid floor. First in the DOM so it leads on phones. */}
+          <div className="lg:order-2">
+            <div className="border-b-[3px] border-[#111111] pb-1">
+              <FallingCloud404 reduceMotion={reduceMotion} />
+            </div>
+            <p className="mt-2 flex justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-[#5f5f5f]">
+              <span>Error 404</span>
+              <span className="text-right">Drag the cloud</span>
+            </p>
+          </div>
+
+          <div className="lg:order-1">
+            <h1 className="text-5xl sm:text-7xl font-bold tracking-[-0.055em] leading-[0.95]">
+              This page
+              <br />
+              isn&apos;t in <span className="text-[#9b5cff]">our cloud.</span>
+            </h1>
+            <p className="mt-4 text-sm sm:text-base text-[#5f5f5f] leading-relaxed max-w-md">
+              Nothing lives at <span className="font-mono text-[#111111] break-all">{pathname}</span>. It may have
+              moved, or the link is mistyped.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                to="/"
+                className="px-7 py-3 rounded-xl bg-[#111111] hover:bg-[#9b5cff] text-white font-bold text-sm flex items-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
+              >
+                <Home className="w-4 h-4" />
+                Back to home
+              </Link>
+              <button
+                type="button"
+                onClick={handleGoBack}
+                className="px-7 py-3 rounded-xl border-2 border-[#111111] font-bold text-sm flex items-center gap-2 hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Go back
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Content mounts the moment the trace starts wiping away, so the
-            digits decipher and the cloud draws as the panel lifts off. */}
-        {!tracing && (
-          <NotFoundContent pathname={pathname} reduceMotion={reduceMotion} onGoBack={handleGoBack} />
-        )}
-
-        <AnimatePresence>
-          {tracing && <TraceSequence key="trace" path={pathname} onDone={finishTrace} />}
-        </AnimatePresence>
-      </div>
-
-      {/* Print-tape ticker, same strip as the Learn & Build section */}
-      <div className="bg-[#111111] text-white py-2.5 overflow-hidden border-y border-black" aria-hidden="true">
-        <motion.div
-          animate={reduceMotion ? undefined : { x: ['0%', '-50%'] }}
-          transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
-          className="flex whitespace-nowrap w-max"
-        >
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex items-center gap-7 px-3.5">
-              {TICKER_ITEMS.map((item, i) => (
-                <span
-                  key={`${dup}-${i}`}
-                  className="text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase flex items-center gap-7"
-                >
-                  <span className={i % 2 === 1 ? 'text-[#b784ff]' : 'text-white'}>{item}</span>
-                  <span className="text-white/30">/</span>
+        <nav aria-label="Other places to go" className="mt-10 grid gap-x-8 gap-y-3 sm:grid-cols-3">
+          {NEXT_LINKS.map((item) => {
+            const inner = (
+              <>
+                <span className="flex items-center justify-between gap-2 font-bold tracking-tight group-hover:text-[#9b5cff] transition-colors">
+                  {item.title}
+                  <ArrowUpRight className="w-4 h-4 shrink-0" />
                 </span>
-              ))}
-            </div>
-          ))}
-        </motion.div>
+                <span className="block mt-1 text-xs text-[#5f5f5f]">{item.sub}</span>
+              </>
+            );
+            const cls =
+              'group block pt-3 border-t-2 border-black/15 hover:border-[#9b5cff] transition-colors duration-200';
+            return item.to ? (
+              <Link key={item.title} to={item.to} className={cls}>
+                {inner}
+              </Link>
+            ) : (
+              <a key={item.title} href={item.href} target="_blank" rel="noopener noreferrer" className={cls}>
+                {inner}
+              </a>
+            );
+          })}
+        </nav>
       </div>
+
     </main>
   );
 }
