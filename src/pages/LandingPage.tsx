@@ -156,6 +156,8 @@ function MemberCard({
 // introDone: false while the preloader is on screen. The hero logo stays perfectly
 // still until then, so it sits exactly where the preloader's logo ends up.
 export default function LandingPage({ introDone = true }: { introDone?: boolean }) {
+  // True only when mounted while the preloader was active (initial load on "/")
+  const [hadPreloader] = useState(() => !introDone);
   
   // 🔥 Lock scroll position to top and clear anchors on refresh
   useEffect(() => {
@@ -240,9 +242,13 @@ export default function LandingPage({ introDone = true }: { introDone?: boolean 
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={hadPreloader ? { opacity: 0, y: 15 } : { opacity: 1, y: 0 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 2.1, ease: [0.16, 1, 0.3, 1] }}
+            transition={
+              hadPreloader
+                ? { duration: 0.7, delay: 2.1, ease: [0.16, 1, 0.3, 1] }
+                : { duration: 0 }
+            }
             className="relative flex flex-col items-center justify-center w-full"
           >
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight flex flex-wrap items-center justify-center gap-x-[0.35em] gap-y-3 sm:gap-y-4 leading-normal w-full max-w-[90vw]">
