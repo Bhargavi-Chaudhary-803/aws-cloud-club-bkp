@@ -5,7 +5,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 interface DeckCard {
   id: string;
   num: string;
-  stamp: string;
   title: string;
   caption: string;
   image: string;
@@ -17,7 +16,6 @@ const DECK_CARDS: DeckCard[] = [
   {
     id: 'workshops',
     num: '01',
-    stamp: 'LHC 103 · WORKSHOP',
     title: 'Hands-on Workshops',
     caption:
       'Guided coding sessions in campus lecture halls to configure AWS environments and deploy real apps.',
@@ -28,7 +26,6 @@ const DECK_CARDS: DeckCard[] = [
   {
     id: 'speakers',
     num: '02',
-    stamp: 'AWS COMMUNITY · GUEST TALK',
     title: 'Invited AWS Professionals',
     caption:
       'Learn directly from AWS Developer Advocates, Community Builders, and working cloud architects.',
@@ -39,7 +36,6 @@ const DECK_CARDS: DeckCard[] = [
   {
     id: 'qa',
     num: '03',
-    stamp: 'HYBRID · LIVE SESSION',
     title: 'Interactive Live Demos',
     caption:
       'Ask questions live, join cloud quizzes, and explore how real-world systems scale on AWS.',
@@ -50,7 +46,6 @@ const DECK_CARDS: DeckCard[] = [
   {
     id: 'hackathons',
     num: '04',
-    stamp: 'MUJ CHAPTER · COLLAB',
     title: 'Projects & Study Jams',
     caption:
       'Collaborate across branches on hackathons, cloud projects, and AWS certification study jams.',
@@ -61,7 +56,6 @@ const DECK_CARDS: DeckCard[] = [
   {
     id: 'mentorship',
     num: '05',
-    stamp: 'OPEN TO ALL · ₹0',
     title: 'Mentorship & ₹0 Pass',
     caption:
       'Open to every MUJ student across all years and branches, with all workshops and sessions free.',
@@ -272,8 +266,8 @@ export default function LearnAndBuildSection() {
                   }`}
                 />
 
-                {/* Top Poster Stamp */}
-                <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                {/* Top Poster Number */}
+                <div className="absolute top-3.5 left-3.5 flex items-center">
                   <span
                     className={`text-[10px] font-bold tracking-[0.12em] uppercase px-2 py-0.5 rounded-sm ${
                       isCenter
@@ -283,11 +277,6 @@ export default function LearnAndBuildSection() {
                   >
                     {card.num}
                   </span>
-                  {isCenter && (
-                    <span className="text-[10px] font-semibold tracking-[0.1em] uppercase text-white/90 bg-black/50 px-2 py-0.5 rounded-sm">
-                      {card.stamp}
-                    </span>
-                  )}
                 </div>
 
                 {/* Bottom Card Copy */}
