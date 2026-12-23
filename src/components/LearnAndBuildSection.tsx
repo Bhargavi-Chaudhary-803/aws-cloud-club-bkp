@@ -177,6 +177,8 @@ function StudentPass() {
 export default function LearnAndBuildSection() {
   const [activeIndex, setActiveIndex] = useState(2);
   const [isMobile, setIsMobile] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const isInView = useInView(sectionRef, { amount: 0.3 });
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -203,6 +205,7 @@ export default function LearnAndBuildSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="what-we-do"
       className="scroll-mt-16 pt-16 sm:pt-24 pb-14 sm:pb-20 border-b border-black/10 bg-white aws-grid-bg overflow-hidden"
     >
