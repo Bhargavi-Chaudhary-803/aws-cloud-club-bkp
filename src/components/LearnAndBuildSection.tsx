@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef, type MouseEvent } from 'react';
-import { motion, useAnimationControls, useInView, useReducedMotion } from 'motion/react';
+import { useState, useEffect, useRef } from 'react';
+import { motion, useAnimationControls, useReducedMotion } from 'motion/react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface DeckCard {
   id: string;
@@ -174,7 +175,7 @@ function StudentPass() {
 }
 
 export default function LearnAndBuildSection() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(2);
   const [isMobile, setIsMobile] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { amount: 0.3 });
@@ -186,40 +187,12 @@ export default function LearnAndBuildSection() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Auto-advance every 6 seconds only while the section is in view; resets on manual navigation
-  useEffect(() => {
-    if (!isInView) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % DECK_CARDS.length);
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [isInView, activeIndex]);
-
   const handlePrev = () => {
     setActiveIndex((prev) => (prev - 1 + DECK_CARDS.length) % DECK_CARDS.length);
   };
 
   const handleNext = () => {
     setActiveIndex((prev) => (prev + 1) % DECK_CARDS.length);
-  };
-
-  const handleCardClick = (
-    e: MouseEvent<HTMLDivElement>,
-    idx: number,
-    isCenter: boolean
-  ) => {
-    if (!isCenter) {
-      setActiveIndex(idx);
-      return;
-    }
-
-    const rect = e.currentTarget.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    if (clickX < rect.width / 2) {
-      handlePrev();
-    } else {
-      handleNext();
-    }
   };
 
   const getOffset = (idx: number) => {
@@ -256,7 +229,7 @@ export default function LearnAndBuildSection() {
         </motion.div>
 
         {/* Fanned Real-Photo Poster Deck */}
-        <div className="relative h-[260px] sm:h-[330px] md:h-[360px] flex items-center justify-center mb-10 sm:mb-12 select-none">
+        <div className="relative h-[260px] sm:h-[330px] md:h-[360px] flex items-center justify-center mb-6 sm:mb-8 select-none">
           {DECK_CARDS.map((card, idx) => {
             const offset = getOffset(idx);
             const absOffset = Math.abs(offset);
@@ -273,7 +246,7 @@ export default function LearnAndBuildSection() {
             return (
               <motion.div
                 key={card.id}
-                onClick={(e) => handleCardClick(e, idx, isCenter)}
+                onClick={() => setActiveIndex(idx)}
                 animate={{
                   x: translateX,
                   y: translateY,
@@ -337,6 +310,31 @@ export default function LearnAndBuildSection() {
               </motion.div>
             );
           })}
+        </div>
+
+        {/* Minimal Deck Controls */}
+        <div className="flex items-center justify-center gap-4 mb-10 sm:mb-12">
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="Previous card"
+            className="w-9 h-9 rounded-full bg-white border border-black/15 flex items-center justify-center text-[#111111] hover:bg-[#111111] hover:text-white transition-colors cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <span className="text-xs font-semibold tracking-widest text-[#52525b] min-w-[44px] text-center">
+            {DECK_CARDS[activeIndex].num} / 0{DECK_CARDS.length}
+          </span>
+
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="Next card"
+            className="w-9 h-9 rounded-full bg-white border border-black/15 flex items-center justify-center text-[#111111] hover:bg-[#111111] hover:text-white transition-colors cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </div>
 
         <StudentPass />
