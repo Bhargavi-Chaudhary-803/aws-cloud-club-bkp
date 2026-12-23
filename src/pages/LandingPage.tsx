@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   ArrowRight,
-  Mail, Instagram, Linkedin, ExternalLink
+  Mail, Instagram, Linkedin, ExternalLink, MessageCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import EventCard from '../components/EventCard';
@@ -595,7 +595,7 @@ export default function LandingPage({ introDone = true }: { introDone?: boolean 
             Connect with student builders, domain leads, and faculty coordinators at Manipal University Jaipur. Follow our journey, network with leaders, and reserve your seat for upcoming hands-on labs.
           </motion.p>
           
-          <div className="grid md:grid-cols-3 gap-4 sm:gap-6 mb-8 sm:mb-10 text-left">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8 sm:mb-10 text-left">
             <motion.a
               href="https://www.instagram.com/awssbg_muj/"
               target="_blank"
@@ -681,6 +681,35 @@ export default function LandingPage({ introDone = true }: { introDone?: boolean 
               </div>
               <div className="mt-5 sm:mt-6 pt-4 border-t border-black/5 flex items-center justify-between text-[11px] sm:text-xs font-bold text-[#18181b] group-hover:text-[#7C3AED] transition-colors">
                 <span>RSVP on Meetup</span>
+                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transform group-hover:translate-x-1.5 transition-transform duration-200" />
+              </div>
+            </motion.a>
+            <motion.a
+              href="https://chat.whatsapp.com/KcBmAKG9rBI3jwkBWC11kE?s=cl&p=a&iam=2"
+              target="_blank"
+              rel="noopener noreferrer"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4 }}
+              className="bg-white rounded-2xl border border-black/10 p-5 sm:p-7 shadow-xs hover:border-[#9B5CFF]/50 hover:shadow-[0_16px_36px_rgba(155,92,255,0.08)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group"
+            >
+              <div>
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-[#7C3AED] group-hover:scale-110 group-hover:bg-[#25D366] group-hover:text-white transition-all duration-300 shadow-xs mb-4">
+                  <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />
+                </div>
+                <div className="text-[11px] sm:text-xs font-mono text-[#128C7E] font-semibold mb-1">
+                  WhatsApp
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold tracking-tight text-[#18181b] group-hover:text-[#7C3AED] transition-colors mb-2">
+                  Official Community
+                </h3>
+                <p className="text-[11px] sm:text-[13px] text-[#52525b] leading-relaxed">
+                  Announcements, event reminders, and conversations with fellow student builders.
+                </p>
+              </div>
+              <div className="mt-5 sm:mt-6 pt-4 border-t border-black/5 flex items-center justify-between text-[11px] sm:text-xs font-bold text-[#18181b] group-hover:text-[#7C3AED] transition-colors">
+                <span>Join the Community</span>
                 <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transform group-hover:translate-x-1.5 transition-transform duration-200" />
               </div>
             </motion.a>
