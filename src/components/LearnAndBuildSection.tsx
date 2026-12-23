@@ -1,5 +1,4 @@
-
-import { useState, useEffect, useRef, type MouseEvent } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, useAnimationControls, useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -8,6 +7,7 @@ interface DeckCard {
   num: string;
   title: string;
   caption: string;
+  image: string;
 }
 
 const DECK_CARDS: DeckCard[] = [
@@ -17,6 +17,7 @@ const DECK_CARDS: DeckCard[] = [
     title: 'Hands-on Workshops',
     caption:
       'Guided coding sessions in campus lecture halls to configure AWS environments and deploy real apps.',
+    image: '/images/img3.jpg',
   },
   {
     id: 'speakers',
@@ -24,6 +25,7 @@ const DECK_CARDS: DeckCard[] = [
     title: 'Invited AWS Professionals',
     caption:
       'Learn directly from AWS Developer Advocates, Community Builders, and working cloud architects.',
+    image: '/images/Pawansharmaspeaking.png',
   },
   {
     id: 'qa',
@@ -31,6 +33,7 @@ const DECK_CARDS: DeckCard[] = [
     title: 'Interactive Live Demos',
     caption:
       'Ask questions live, join cloud quizzes, and explore how real-world systems scale on AWS.',
+    image: '/images/img2.jpg',
   },
   {
     id: 'hackathons',
@@ -38,6 +41,7 @@ const DECK_CARDS: DeckCard[] = [
     title: 'Projects & Study Jams',
     caption:
       'Collaborate across branches on hackathons, cloud projects, and AWS certification study jams.',
+    image: '/images/cloudquestimg1.png',
   },
   {
     id: 'mentorship',
@@ -45,6 +49,7 @@ const DECK_CARDS: DeckCard[] = [
     title: 'Mentorship & ₹0 Pass',
     caption:
       'Open to every MUJ student across all years and branches, with all workshops and sessions free.',
+    image: '/images/aws-launch-event.jpeg',
   },
   {
     id: 'deploy',
@@ -52,6 +57,7 @@ const DECK_CARDS: DeckCard[] = [
     title: 'Localhost to Cloud Host',
     caption:
       'Go from writing your first backend endpoint to deploying live, scalable applications on AWS.',
+    image: '/images/img1.jpg',
   },
   {
     id: 'careers',
@@ -59,6 +65,7 @@ const DECK_CARDS: DeckCard[] = [
     title: 'Career Talks & Quizzes',
     caption:
       'Placement insights, real-world architecture breakdowns, and interactive cloud quiz rounds with goodies.',
+    image: '/images/cloudquestimg2.png',
   },
   {
     id: 'community',
@@ -66,10 +73,11 @@ const DECK_CARDS: DeckCard[] = [
     title: 'A Builder Community',
     caption:
       'Connect with fellow student developers, domain leads, and mentors building together at MUJ.',
+    image: '/images/aws-launchevent-members.jpeg',
   },
 ];
 
-// Student Pass
+// A paper pass with a tear-off stub. Pull the stub (or just click it) to go to events.
 function StudentPass() {
   const reduceMotion = useReducedMotion();
   const stub = useAnimationControls();
@@ -78,12 +86,8 @@ function StudentPass() {
 
   const goToEvents = () => {
     const el = document.getElementById('events');
-
     if (el) {
-      el.scrollIntoView({
-        behavior: reduceMotion ? 'auto' : 'smooth',
-        block: 'start',
-      });
+      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     } else {
       window.location.hash = 'events';
     }
@@ -91,9 +95,9 @@ function StudentPass() {
 
   const tearOff = async () => {
     if (tearing.current) return;
-
     tearing.current = true;
 
+    // Strictly scroll to events whether the animation finishes or not
     const scrollTimer = window.setTimeout(() => {
       goToEvents();
     }, reduceMotion ? 0 : 280);
@@ -111,38 +115,26 @@ function StudentPass() {
     } finally {
       window.clearTimeout(scrollTimer);
       goToEvents();
-
+      // Put the stub back for the next visit
       stub.set({ x: 0, y: -12, rotate: 0 });
-
-      await stub.start({
-        y: 0,
-        opacity: 1,
-        transition: { delay: 0.6, duration: 0.3 },
-      });
-
+      await stub.start({ y: 0, opacity: 1, transition: { delay: 0.6, duration: 0.3 } });
       tearing.current = false;
     }
   };
 
-  const notch =
-    'absolute w-5 h-5 rounded-full bg-white border border-black/20';
+  // Half circles punched out along the perforation, filled with the section colour
+  const notch = 'absolute w-5 h-5 rounded-full bg-white border border-black/20';
 
   return (
     <div className="max-w-2xl mx-auto flex flex-col sm:flex-row -rotate-1 text-[#111111]">
       <div className="relative flex-1 overflow-hidden bg-[#f5f3ef] border border-black/20 rounded-t-xl sm:rounded-tr-none sm:rounded-l-xl p-5 sm:p-6 flex items-center gap-5">
-        <span className="text-5xl sm:text-6xl font-bold tracking-[-0.06em] leading-none text-[#9b5cff]">
-          ₹0
-        </span>
-
+        <span className="text-5xl sm:text-6xl font-bold tracking-[-0.06em] leading-none text-[#9b5cff]">₹0</span>
         <div>
-          <p className="font-bold tracking-tight text-base sm:text-lg">
-            Student Member Pass
-          </p>
+          <p className="font-bold tracking-tight text-base sm:text-lg">Student Member Pass</p>
           <p className="text-xs sm:text-sm text-[#52525b] leading-relaxed">
             Admits any enrolled MUJ student, every year and branch.
           </p>
         </div>
-
         <span className={`${notch} -bottom-2.5 -left-2.5 sm:hidden`} />
         <span className={`${notch} -bottom-2.5 -right-2.5 sm:bottom-auto sm:-top-2.5`} />
         <span className={`${notch} hidden sm:block -bottom-2.5 -right-2.5`} />
@@ -163,16 +155,12 @@ function StudentPass() {
           dragged.current = true;
         }}
         onDragEnd={(_, info) => {
-          if (
-            Math.hypot(info.offset.x, info.offset.y) > 24 ||
-            Math.hypot(info.velocity.x, info.velocity.y) > 250
-          ) {
+          if (Math.hypot(info.offset.x, info.offset.y) > 24 || Math.hypot(info.velocity.x, info.velocity.y) > 250) {
             tearOff();
           }
         }}
         onClick={(e) => {
           e.preventDefault();
-
           if (!dragged.current || e.detail === 0) {
             tearOff();
           }
@@ -187,71 +175,29 @@ function StudentPass() {
 }
 
 export default function LearnAndBuildSection() {
-  // Start from the FIRST slide
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(2);
   const [isMobile, setIsMobile] = useState(false);
 
-  // Responsive detection
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
-
     checkMobile();
-
     window.addEventListener('resize', checkMobile);
-
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Previous slide
   const handlePrev = () => {
-    setActiveIndex((prev) =>
-      (prev - 1 + DECK_CARDS.length) % DECK_CARDS.length
-    );
+    setActiveIndex((prev) => (prev - 1 + DECK_CARDS.length) % DECK_CARDS.length);
   };
 
-  // Next slide
   const handleNext = () => {
-    setActiveIndex((prev) =>
-      (prev + 1) % DECK_CARDS.length
-    );
+    setActiveIndex((prev) => (prev + 1) % DECK_CARDS.length);
   };
 
-  // Automatically advance every 6 seconds.
-  // Changing slides manually also resets the timer.
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) =>
-        (prev + 1) % DECK_CARDS.length
-      );
-    }, 6000);
-
-    return () => window.clearInterval(timer);
-  }, [activeIndex]);
-
-  // Click left/right half of the deck to navigate
-  const handleSlideClick = (event: MouseEvent<HTMLDivElement>) => {
-    const deck = event.currentTarget.parentElement;
-
-    if (!deck) return;
-
-    const bounds = deck.getBoundingClientRect();
-    const midpoint = bounds.left + bounds.width / 2;
-
-    if (event.clientX < midpoint) {
-      handlePrev();
-    } else {
-      handleNext();
-    }
-  };
-
-  // Calculate circular deck offsets
   const getOffset = (idx: number) => {
     let diff = idx - activeIndex;
     const total = DECK_CARDS.length;
-
     if (diff > Math.floor(total / 2)) diff -= total;
     if (diff < -Math.floor(total / 2)) diff += total;
-
     return diff;
   };
 
@@ -263,7 +209,6 @@ export default function LearnAndBuildSection() {
       <div id="perks" className="sr-only" />
 
       <div className="max-w-6xl mx-auto px-4">
-
         {/* Editorial Header */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -274,23 +219,14 @@ export default function LearnAndBuildSection() {
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.05em] leading-tight sm:leading-none mb-4 text-[#111111]">
             How We <span className="text-[#9b5cff]">Learn &amp; Build</span>
           </h2>
-
           <p className="text-[#52525b] text-xs sm:text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
-            From{' '}
-            <span className="aws-highlight font-medium text-[#111111]">
-              campus workshops
-            </span>{' '}
-            and{' '}
-            <span className="aws-highlight font-medium text-[#111111]">
-              hackathons
-            </span>{' '}
-            to direct sessions with invited AWS professionals.
+            From <span className="aws-highlight font-medium text-[#111111]">campus workshops</span> and{' '}
+            <span className="aws-highlight font-medium text-[#111111]">hackathons</span> to direct sessions with invited AWS professionals.
           </p>
         </motion.div>
 
-        {/* Text-based Poster Deck */}
+        {/* Fanned Real-Photo Poster Deck */}
         <div className="relative h-[260px] sm:h-[330px] md:h-[360px] flex items-center justify-center mb-6 sm:mb-8 select-none">
-
           {DECK_CARDS.map((card, idx) => {
             const offset = getOffset(idx);
             const absOffset = Math.abs(offset);
@@ -299,29 +235,15 @@ export default function LearnAndBuildSection() {
             const xStep = isMobile ? 42 : 148;
             const translateX = offset * xStep;
             const rotate = offset * (isMobile ? 4.5 : 5.5);
-
-            const scale = isCenter
-              ? 1
-              : absOffset === 1
-                ? 0.88
-                : 0.76;
-
+            const scale = isCenter ? 1 : absOffset === 1 ? 0.88 : 0.76;
             const translateY = absOffset * (isMobile ? 8 : 12);
             const zIndex = 30 - absOffset * 10;
-
-            const opacity =
-              absOffset > 2
-                ? 0
-                : isCenter
-                  ? 1
-                  : absOffset === 1
-                    ? 0.92
-                    : 0.75;
+            const opacity = absOffset > 2 ? 0 : isCenter ? 1 : absOffset === 1 ? 0.92 : 0.75;
 
             return (
               <motion.div
                 key={card.id}
-                onClick={handleSlideClick}
+                onClick={() => setActiveIndex(idx)}
                 animate={{
                   x: translateX,
                   y: translateY,
@@ -334,36 +256,35 @@ export default function LearnAndBuildSection() {
                   stiffness: 260,
                   damping: 26,
                 }}
-                style={{
-                  zIndex,
-                  pointerEvents: opacity === 0 ? 'none' : 'auto',
-                }}
-                role="button"
-                tabIndex={isCenter ? 0 : -1}
-                aria-label={`${card.title}. Click left or right side to navigate.`}
-                className={`absolute w-[280px] sm:w-[390px] md:w-[440px] aspect-[4/3] rounded-xl overflow-hidden cursor-pointer border transition-shadow duration-300 bg-[#111111] ${
+                style={{ zIndex }}
+                className={`absolute w-[280px] sm:w-[390px] md:w-[440px] aspect-[4/3] rounded-xl overflow-hidden cursor-pointer border transition-shadow duration-300 ${
                   isCenter
                     ? 'border-black/20 shadow-[0_24px_48px_-14px_rgba(0,0,0,0.32)]'
-                    : 'border-white/10 shadow-md'
+                    : 'border-black/15 shadow-md hover:brightness-105'
                 }`}
               >
-                {/* Minimal text-only poster background */}
-                <div className="absolute inset-0 bg-gradient-to-br from-[#24202d] via-[#111111] to-[#090909]" />
+                <img
+                  src={card.image}
+                  alt={card.title}
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
 
-                {/* Subtle decorative accent */}
+                {/* Clean poster legibility scrim */}
                 <div
-                  className={`absolute top-0 left-0 w-full h-1 transition-opacity duration-300 ${
-                    isCenter ? 'bg-[#9b5cff]' : 'bg-white/20'
+                  className={`absolute inset-0 transition-opacity duration-300 ${
+                    isCenter
+                      ? 'bg-gradient-to-t from-black/85 via-black/20 to-black/10'
+                      : 'bg-black/25'
                   }`}
                 />
 
-                {/* Poster Number */}
-                <div className="absolute top-5 left-5 sm:top-7 sm:left-7">
+                {/* Top Poster Number */}
+                <div className="absolute top-3 left-3 flex items-center">
                   <span
-                    className={`text-[11px] font-bold tracking-[0.15em] uppercase px-3 py-1.5 rounded-sm ${
+                    className={`text-[10px] font-bold tracking-[0.12em] uppercase px-2 py-0.5 rounded-sm ${
                       isCenter
                         ? 'bg-white text-[#111111]'
-                        : 'bg-white/10 text-white/80'
+                        : 'bg-black/60 text-white/90'
                     }`}
                   >
                     {card.num}
@@ -372,23 +293,17 @@ export default function LearnAndBuildSection() {
 
                 {/* Bottom Card Copy */}
                 <div
-                  className={`absolute bottom-0 left-0 right-0 p-5 sm:p-7 text-left transition-opacity duration-200 ${
-                    isCenter
-                      ? 'opacity-100'
-                      : 'opacity-0 pointer-events-none'
+                  className={`absolute bottom-0 left-0 right-0 p-4 sm:p-5 text-left transition-opacity duration-200 ${
+                    isCenter ? 'opacity-100' : 'opacity-0 pointer-events-none'
                   }`}
                 >
-                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2 leading-snug">
+                  <h3 className="text-base sm:text-xl font-bold tracking-tight text-white mb-1 leading-snug">
                     {card.title}
                   </h3>
-
-                  <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-[90%]">
+                  <p className="text-[11px] sm:text-xs text-zinc-200 leading-relaxed">
                     {card.caption}
                   </p>
                 </div>
-
-                {/* Decorative bottom accent */}
-                <div className="absolute bottom-0 left-0 h-1 w-1/4 bg-[#9b5cff]" />
               </motion.div>
             );
           })}
@@ -396,7 +311,6 @@ export default function LearnAndBuildSection() {
 
         {/* Minimal Deck Controls */}
         <div className="flex items-center justify-center gap-4 mb-10 sm:mb-12">
-
           <button
             type="button"
             onClick={handlePrev}
@@ -406,10 +320,7 @@ export default function LearnAndBuildSection() {
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          <span
-            className="text-xs font-semibold tracking-widest text-[#52525b] min-w-[44px] text-center tabular-nums"
-            aria-live="polite"
-          >
+          <span className="text-xs font-semibold tracking-widest text-[#52525b] min-w-[44px] text-center">
             {DECK_CARDS[activeIndex].num} / 0{DECK_CARDS.length}
           </span>
 
@@ -421,11 +332,9 @@ export default function LearnAndBuildSection() {
           >
             <ChevronRight className="w-4 h-4" />
           </button>
-
         </div>
 
         <StudentPass />
-
       </div>
     </section>
   );
