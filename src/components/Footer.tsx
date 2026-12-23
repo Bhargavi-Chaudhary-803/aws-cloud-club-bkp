@@ -1,4 +1,4 @@
-import { Instagram, Linkedin, MapPin, Mail, Sparkles } from 'lucide-react';
+import { Instagram, Linkedin, MapPin, Mail, Sparkles, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 interface FooterProps {
@@ -101,6 +101,16 @@ export default function Footer({ onReplayIntro }: FooterProps) {
                 className="p-2.5 rounded-md border border-black/10 bg-white hover:border-[#9B5CFF]/50 hover:text-[#9B5CFF] hover:-translate-y-[2px] transition-all duration-200 shadow-sm text-[#52525b]"
               >
                 <Linkedin className="w-5 h-5" />
+              </a>
+              <a
+                href="https://chat.whatsapp.com/KcBmAKG9rBI3jwkBWC11kE?s=cl&p=a&iam=2"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Join the Official Community"
+                aria-label="Join the Official Community on WhatsApp"
+                className="p-2.5 rounded-md border border-black/10 bg-white hover:border-[#9B5CFF]/50 hover:text-[#9B5CFF] hover:-translate-y-[2px] transition-all duration-200 shadow-sm text-[#52525b]"
+              >
+                <MessageCircle className="w-5 h-5" />
               </a>
             </div>
           </div>
